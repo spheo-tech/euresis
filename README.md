@@ -63,7 +63,7 @@ The platform should:
 
 # 🧠 High-Level Architecture
 
-```text
+
                          ┌─────────────────────┐
                          │       USER          │
                          │                     │
