@@ -3,7 +3,12 @@
 Phase 1 delivers one complete path and nothing else:
 
 > A user onboards by uploading a résumé, the system fetches jobs, matches them
-> against that profile, and applies to the good ones.
+> against that profile, prepares an application for every good one, and the user
+> sends it with a single tap.
+
+Everything up to the send is unattended. The tap exists because submission APIs
+require the **employer's** credentials, which no candidate-side product can
+obtain — see [§4](#4-one-click-apply) for the evidence and what would change it.
 
 Everything here is bound by the [rulebooks](../rulebook/) and the
 [ADRs](../adr/), particularly the [zero-cost
@@ -16,7 +21,7 @@ constraint](../adr/0002-free-tier-only-constraint.md).
 | 1 | **Onboarding** | Résumé upload, parsing, profile review and edit, email/password login |
 | 2 | **Job fetching** | Collectors, normalization, deduplication, job storage |
 | 3 | **Job matching** | Deterministic scoring against the profile, ranked recommendations |
-| 4 | **Auto apply** | Eligibility, form handling, answer suggestions, user approval, submission |
+| 4 | **One-click apply** | Eligibility, requirements, prepared answers, one-tap send, audit trail |
 
 ### Explicitly not in Phase 1
 
@@ -26,7 +31,7 @@ Phase 1; they are deferred anyway.
 - Companies as a first-class feature — target companies, monitoring, hiring counts
 - News, trends, mass-hiring detection
 - Contacts, outreach, follow-ups
-- Application tracking beyond what auto-apply itself records
+- Application tracking beyond what the apply flow itself records
 - Notifications beyond what the apply flow needs
 - Dashboard analytics and weekly reports
 
@@ -244,7 +249,9 @@ infrastructure change.
 ### B3 — First collectors: Greenhouse and Lever
 
 Structured JSON ATS APIs, chosen over HTML scraping because parsing HTML is
-CPU-bound and Workers has no headless browser.
+CPU-bound and Workers has no headless browser. Their **read** endpoints are
+public and need no credentials, which is what makes them viable here; their
+write endpoints are not usable by us, for the reasons in [§4](#4-one-click-apply).
 
 **Done when:** both return normalized jobs, paginate across invocations, and
 resume from a checkpoint.
@@ -309,79 +316,143 @@ reads precomputed scores rather than scoring at request time.
 
 ---
 
-# 4. Auto apply
+# 4. One-click apply
 
-The highest-risk area in the phase: it acts on a user's behalf, against third-party
-systems, using their real identity. It is scoped accordingly.
+## What is automated, and what is not
 
-### What is achievable, and what is not
+Everything up to the send is automated: discovery, deduplication, matching,
+eligibility, résumé selection, and drafted answers to the application's questions.
+The user's only action is a single tap to approve.
 
-Workers has **no headless browser**. Arbitrary "fill in any application form"
-automation is not possible on this infrastructure, and pretending otherwise would
-build something that fails on most sites. Phase 1 therefore covers:
+This is not a manual step dressed up. The work is done before the user opens the
+app; what they supply is a **decision**, not labour. The realistic loop is that a
+user opens the app to eight already-prepared applications and taps through them in
+about two minutes — which is the [README](../../README.md)'s stated end goal.
 
-| Mode | Phase 1 |
-| --- | --- |
-| **Assisted** — prepare everything, user submits on the source site | **Yes** |
-| **Semi-automated** — submit via a documented ATS API, user approves each | **Yes, where the ATS allows it** |
-| Fully automated, no approval | **No** |
-| Arbitrary form-filling via a browser | **No** — not possible here |
+```
+Discovery → Dedup → Match → Eligibility → Prepare → [ user taps ] → Submitted
+└───────────────── automated, unattended ──────────┘              └─ recorded ─┘
+```
 
-Greenhouse and Lever were chosen in B3 partly for this: they have documented
-application endpoints, so submission is an API call rather than browser
-automation.
+## Why the tap exists
+
+Two reasons, and the first is not negotiable by engineering.
+
+**1. Submission APIs need the employer's credentials.** Verified 2026-08-26
+across all three target ATSs:
+
+| ATS | Read jobs | Submit application |
+| --- | --- | --- |
+| Greenhouse | Public, no auth | Basic Auth with **the employer's** Job Board API key |
+| Ashby | Public, no auth | BasicAuth, `candidatesWrite` on **the employer's** instance |
+| SmartRecruiters | Public | Application API, for the employer's **own** career site |
+
+These endpoints exist so an employer can build a custom careers page against
+their own ATS. The key is issued inside a hiring company's account by their
+admin; it is not purchasable, licensable, or otherwise obtainable by a third
+party, and it grants write access to that company's candidate pipeline rather
+than anything scoped to one applicant. There is therefore no lawful automated
+submission path for a candidate-side product without a per-employer agreement.
+
+**2. An application is irreversible and carries the user's name.** It is sent
+once, under their real identity, to an employer they may care about. A wrong
+automated application cannot be recalled. Keeping a person on that specific step
+is defensible design independent of the credentials problem.
+
+## The submitter is pluggable
+
+The user-facing flow is identical regardless of how a job is ultimately sent. Only
+the final step varies, behind one interface:
+
+| Submitter | How it sends | Phase 1 |
+| --- | --- | --- |
+| `handoff` | Opens the ATS application page with the prepared answers for the user to confirm | **Yes** — works for every source |
+| `api` | POSTs directly to the ATS, for employers who have supplied a key | Interface only; **no employers at launch** |
+
+`api` exists as a seam, not a feature. If the product later pursues employer
+partnerships, a company's key lands in an admin-managed table and their jobs
+become genuinely one-tap — with no change to the flow the user already knows.
+Building the seam now costs almost nothing; retrofitting it later would mean
+reworking the apply path.
+
+**Never** attempt submission with credentials the platform was not issued for
+that employer.
+
+## Work items
 
 ### D1 — Eligibility check
 
-Before anything is prepared: score above threshold, profile confirmed, résumé
-present, required fields answerable, not already applied. Fails closed.
+Runs before anything is prepared: score above the user's threshold, profile
+confirmed, résumé present, required questions answerable, not already applied,
+posting still open. Fails closed, and records why.
 
-**Done when:** ineligible jobs never reach the apply flow, with the reason
-recorded.
+**Done when:** ineligible jobs never enter preparation, each with a recorded
+reason.
 
 ### D2 — Application requirements
 
-Derive what a given application needs — résumé, fields, and its custom questions —
-from the ATS API.
+Read what the posting needs — fields, résumé format, and its custom questions —
+from the ATS job endpoint, which is public.
 
 **Done when:** requirements are known before the user is asked anything.
 
-### D3 — Answer suggestions
+### D3 — Answer preparation
 
-Custom questions ("Why do you want to work here?", "Years with React?") answered
-from the profile where deterministic, and via **Groq** where genuinely open-ended.
+Deterministic answers come from the profile (years of experience, location, work
+authorisation, notice period). Genuinely open-ended questions ("Why this
+company?") go to **Groq**, AI-ration priority 1 — user-scoped, low-volume,
+high-value ([ADR-0005](../adr/0005-ai-provider-strategy.md)).
 
-AI-ration priority 1 — user-triggered, low-volume, high-value. Profile data goes
-to Groq only, never the Gemini fallback.
+Profile text goes to Groq only, never the Gemini fallback.
 
-**Done when:** suggestions are drafted, clearly editable, and never submitted
-unreviewed.
+Answers are prepared **ahead of the user opening the app**, so the application is
+already waiting rather than being generated while they watch.
 
-### D4 — Review and approval
+**Done when:** a prepared application has every question answered and every answer
+editable.
 
-**Every application is shown in full and approved by the user before submission.**
-No silent sends in Phase 1. This is a deliberate product stance, not a technical
-limitation: an application is sent under the user's name and can only be sent
-once.
+### D4 — Review and one-click send
 
-**Done when:** nothing is transmitted without an explicit approval recorded.
+One screen: the job, the match reasons, the résumé being sent, every answer, all
+editable. One primary action.
+
+Mobile first — this is the screen users will spend the most time in, and most of
+them on a phone.
+
+**Done when:** a user can review and send in a single tap, or edit any answer
+first.
 
 ### D5 — Submission and audit trail
 
-Submit via the ATS API; record request, response, timestamp, and outcome.
-Idempotent on `(user_id, job_id)` — a retry must never double-apply.
+Dispatches through the configured submitter. Records request, response,
+timestamp, outcome, and the exact answers sent. Idempotent on
+`(user_id, job_id)` — a retry must never double-apply.
 
-**Done when:** an application is submitted at most once, and every attempt is
-reconstructable from the audit trail.
+**Done when:** an application is sent at most once and every attempt is
+reconstructable.
 
-### D6 — Assisted fallback
+### D6 — Applied state
 
-Where no API exists: prepare everything — tailored résumé, drafted answers — and
-hand off to the source's application URL. The user finishes there.
+Track what was applied to, so it is excluded from future matching and the user
+can see their history. This is the minimum needed to keep the loop honest, not
+the full Phase 4 tracker.
 
-**Done when:** a job with no API still gets full preparation and a clean handoff.
+**Done when:** applied jobs never resurface as recommendations.
 
----
+## Preparation preference
+
+The profile carries an `auto_prepare_enabled` flag and a score threshold. It is
+named for what it does — nothing in Phase 1 applies without a tap, and a setting
+called `auto_apply` would promise otherwise. It controls **how aggressively
+applications are prepared**:
+
+- Off — prepare only when the user opens a job
+- On — prepare every eligible job above the threshold in advance, so the queue is
+  waiting
+
+The flag is where genuine automation would attach if the `api` submitter ever has
+employers behind it. Its meaning would then widen for those jobs only, and the
+setting must say plainly which jobs it applies to.
 
 # Cross-cutting
 
@@ -415,7 +486,7 @@ Settle this when the tokens are defined.
 | Login | `/login` |
 | Job feed | `/jobs` |
 | Job detail and apply | `/jobs/:id` |
-| Application review | `/jobs/:id/apply` |
+| Prepared application review and send | `/jobs/:id/apply` |
 
 ## Security
 
