@@ -31,13 +31,13 @@ of the system, or someone will otherwise ask "why is it like this?" in six month
 | [0002](0002-free-tier-only-constraint.md) | Run entirely on free-tier services | Accepted | 2026-08-26 |
 | [0003](0003-backend-framework-hono-on-cloudflare-workers.md) | Use Hono on Cloudflare Workers as the backend | Accepted | 2026-08-26 |
 | [0004](0004-frontend-react-router-v8.md) | Use React Router v8, Tailwind, and react-query-kit for the frontend | Accepted | 2026-08-26 |
+| [0005](0005-ai-provider-strategy.md) | AI provider strategy — Groq primary, Workers AI for embeddings | Accepted | 2026-08-26 |
 
 ## Still open
 
 Decisions we know we need but have not made yet:
 
 - ORM / database access layer (or hand-written SQL)
-- AI provider and model strategy, and how AI spend is budgeted (see ADR-0002, rule 5)
 - Auth provider
 - Job source strategy: which ATS platforms and feeds we collect from first
 - Observability on a free tier
