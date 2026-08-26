@@ -6,10 +6,15 @@ in the order it gets built.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| [Phase 1](phase-1.md) | Core intelligence loop — accounts, profiles, jobs, scoring, automation | In progress |
-| Phase 2 | News intelligence, hiring trends, mass-hiring detection | Not started |
+| [Phase 1](phase-1.md) | Onboard, fetch jobs, match, auto apply | In progress |
+| Phase 2 | Companies, news intelligence, hiring trends, mass-hiring detection | Not started |
 | Phase 3 | Contact discovery, outreach, follow-up automation | Not started |
-| Phase 4 | Application tracking and assisted apply | Not started |
+| Phase 4 | Full application tracking and analytics | Not started |
+
+Phase 1 is deliberately one complete path rather than a broad foundation:
+a user onboards, jobs are fetched, matched, and applied to. Anything not on that
+path — companies as a feature, news, outreach — is later, even where the
+[README](../../README.md) roadmap lists it earlier.
 
 ## How these documents are used
 
