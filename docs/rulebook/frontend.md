@@ -26,11 +26,18 @@ Knowledge that genuinely cannot live in code still gets written down, just not b
 ## Global
 
 - **One file = one responsibility.** Don't mix UI, logic, types, and constants in one file.
-- **Color theme (web):** dark background, gold primary text, gray secondary text. Use the design tokens defined in `app.css` `@theme`:
-  - `text-primary` / `bg-primary` — brand gold, for headings, accents, links, buttons
+- **Color theme (web):** dark black background, green primary text, gray secondary text. Use the design tokens defined in `app.css` `@theme`:
+  - `text-primary` / `bg-primary` — brand green, for headings, accents, links, buttons
   - `text-secondary` — neutral gray, for paragraphs, supporting copy, and secondary text
-  - `bg-background` — dark
-  - Never hardcode hex colors or ad-hoc grays for these roles — use `text-secondary` rather than `text-primary/60` or a raw `text-gray-*` for body text. New sections default to the dark theme with gold headings and gray paragraphs.
+  - `bg-background` — dark black
+  - Never hardcode hex colors or ad-hoc grays for these roles — use `text-secondary` rather than `text-primary/60` or a raw `text-gray-*` for body text. New sections default to the dark theme with green headings and gray paragraphs.
+  - Because the brand primary is green, it reads as "success" by default. Semantic feedback states (success, warning, error) get their own tokens and must be visually distinct from `primary`, so a confirmation is never indistinguishable from ordinary UI.
+- **Mobile first (non-negotiable):** every screen is designed at 320–430 px first, then widened. This is not "it doesn't break on a phone" — the phone layout is the default and the desktop layout is the enhancement.
+  - Unprefixed Tailwind classes are the mobile layout. `sm:`/`md:`/`lg:` only ever *add* to it. Writing a desktop layout and then patching it with `max-*` variants is backwards and fails review.
+  - Single column by default; multi-column only above `md`.
+  - Tap targets are at least 44 px.
+  - Inputs declare the right `type` and `inputmode` so mobile keyboards are correct. A numeric field is never a bare text input.
+  - Test at 320 px before requesting review. Horizontal scrolling at that width is a bug.
 - **Typography:** Poppins is the only font, used everywhere. Set it once globally (the `--font-sans` theme token in `app.css`, loaded via the Google Fonts link in `root.tsx`) and inherit it — never hardcode a different font-family or a per-component font on any element.
 
 ---
