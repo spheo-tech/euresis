@@ -1,0 +1,108 @@
+import { Link, useNavigate, useParams } from "react-router";
+import { usePrepareApplication } from "~/api/applications";
+import { useJob } from "~/api/jobs";
+import { ScoreBadge } from "~/components/jobs/ScoreBadge";
+import { Button } from "~/components/ui/Button";
+import { Chip } from "~/components/ui/Chip";
+import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
+import { ROUTES } from "~/data/constants";
+import { formatRelativeDate, formatSalary } from "~/lib/format";
+
+export default function JobDetail() {
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
+
+  const { data, isLoading, error, refetch } = useJob({ variables: { id } });
+  const prepare = usePrepareApplication();
+
+  if (isLoading) return <LoadingScreen />;
+  if (error || !data) {
+    return <ErrorScreen message="We could not load this job." onRetry={() => refetch()} />;
+  }
+
+  const { job, score, application } = data;
+  const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency);
+  const alreadySent = application?.status === "submitted";
+
+  const handleApply = async () => {
+    const result = await prepare.mutateAsync({ jobId: job.id });
+    if (result.application.status === "skipped") {
+      await refetch();
+      return;
+    }
+    navigate(ROUTES.apply(job.id));
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-5 pb-28 pt-6">
+      <Link to={ROUTES.jobs} className="mb-4 inline-block text-sm text-secondary">
+        ← Back to matches
+      </Link>
+
+      <header className="mb-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold">{job.title}</h1>
+            <p className="mt-0.5 text-sm text-secondary">{job.companyName}</p>
+          </div>
+          {score && <ScoreBadge score={score.score} label={score.label} size="lg" />}
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary">
+          {job.isRemote ? <span>Remote</span> : job.location ? <span>{job.location}</span> : null}
+          {salary && <span>{salary}</span>}
+          {formatRelativeDate(job.postedAt) && <span>{formatRelativeDate(job.postedAt)}</span>}
+        </div>
+      </header>
+
+      {score && score.reasons.length > 0 && (
+        <section className="mb-6 rounded-2xl border border-primary/25 bg-primary-muted/40 p-4">
+          <h2 className="mb-2 text-sm font-semibold text-heading">Why this matches</h2>
+          <ul className="flex flex-wrap gap-1.5">
+            {score.reasons.map((reason) => (
+              <li key={reason} className="text-sm text-primary">
+                ✓ {reason}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {job.skills.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-secondary">Skills</h2>
+          <div className="flex flex-wrap gap-2">
+            {job.skills.map((skill) => (
+              <Chip key={skill} label={skill} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {job.description && (
+        <section className="mb-6">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-secondary">
+            Description
+          </h2>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-secondary">
+            {job.description}
+          </p>
+        </section>
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-5 py-4 backdrop-blur">
+        <div className="mx-auto max-w-2xl">
+          {alreadySent ? (
+            <Button variant="secondary" size="lg" fullWidth disabled>
+              Application sent
+            </Button>
+          ) : (
+            <Button size="lg" fullWidth loading={prepare.isPending} onClick={handleApply}>
+              Prepare application
+            </Button>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

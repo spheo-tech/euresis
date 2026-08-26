@@ -1,15 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  --color-background: #08090a;
+  --color-surface: #101214;
+  --color-surface-raised: #171a1d;
+  --color-border: #24282c;
+
+  --color-primary: #3ddc84;
+  --color-primary-strong: #2fb96c;
+  --color-primary-muted: #12281d;
+  --color-on-primary: #06130c;
+
+  --color-secondary: #9aa3ab;
+  --color-heading: #f2f5f7;
+
+  --color-success: #6ee7f9;
+  --color-warning: #f5c451;
+  --color-danger: #f87171;
 }
 
-html,
-body {
-  @apply bg-white dark:bg-gray-950;
-
-  @media (prefers-color-scheme: dark) {
+@layer base {
+  html {
     color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply bg-background text-secondary;
+  }
+
+  body {
+    @apply font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-heading;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
   }
 }
