@@ -1,0 +1,49 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "euresis-server",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-25",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+
+	"vars": {
+		"ENVIRONMENT": "development",
+		"APP_URL": "http://localhost:5173"
+	},
+
+	"r2_buckets": [
+		{
+			"binding": "RESUMES",
+			"bucket_name": "euresis-resumes"
+		}
+	],
+
+	"queues": {
+		"producers": [
+			{
+				"binding": "TASKS",
+				"queue": "euresis-tasks"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "euresis-tasks",
+				"max_batch_size": 5,
+				"max_batch_timeout": 30,
+				"max_retries": 3,
+				"dead_letter_queue": "euresis-tasks-dlq"
+			}
+		]
+	},
+
+	"ai": {
+		"binding": "AI"
+	},
+
+	"triggers": {
+		"crons": ["*/15 * * * *"]
+	}
+}
