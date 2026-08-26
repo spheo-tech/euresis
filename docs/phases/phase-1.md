@@ -507,3 +507,57 @@ Settle this when the tokens are defined.
 - Multiple résumés per user; Phase 1 stores one, replaceable
 - Résumé re-parsing without losing user edits
 - Per-application résumé tailoring
+
+---
+
+# Implementation status
+
+Phase 1 is implemented. `web/` is the React Router v8 application, `server/` the
+Hono Worker.
+
+| Area | Items | State |
+| --- | --- | --- |
+| Onboarding | A1–A8 | Done |
+| Job fetching | B1–B5 | Done |
+| Job matching | C1–C3 | Done |
+| One-click apply | D1–D6 | Done |
+
+Verified: 38 domain tests pass, both projects typecheck, the Worker bundles with
+all bindings, the web app builds, and the schema applies to a real libSQL
+database with its constraints enforced.
+
+## Deviations from the plan
+
+Recorded because the plan named specifics that turned out to be wrong.
+
+**Password hashing is PBKDF2-SHA256, not Argon2id.** Workers' WebCrypto has no
+native Argon2, and a WASM implementation would spend the 10 ms CPU budget on
+every login. PBKDF2 at 210,000 iterations is the strongest primitive available
+in-runtime. Hashes are stored with an algorithm prefix so this can be migrated
+without invalidating accounts.
+
+**Skill weight in scoring is 50 of 100, not the even spread first written.** A
+job matching one skill in four still scored 72 because the other five components
+carried it. The test that caught this is kept.
+
+**Requirements (D2) are a fixed base set, not read per posting.** Greenhouse and
+Lever expose custom application questions only through their authenticated
+endpoints — the same credentials wall as submission. The prepared application
+covers the fields every posting asks for; per-posting questions arrive with the
+`api` submitter, if it ever has employers behind it.
+
+**Vitest runs as two projects.** The Workers pool opens a remote proxy session
+for the AI binding and so demands a Cloudflare API token, which would make the
+default test command unrunnable without credentials. Domain logic is pure and
+runs under plain node; the Workers-runtime suite has its own config.
+
+## Before this runs against real infrastructure
+
+Provisioning, not code:
+
+1. Create the Turso database and set `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN`.
+2. Create the R2 bucket `euresis-resumes`.
+3. Create the queues `euresis-tasks` and `euresis-tasks-dlq`.
+4. Set `GROQ_API_KEY` as a Wrangler secret.
+5. Run `npm run migrate` in `server/`.
+6. Seed job sources via `POST /sources` with a Greenhouse or Lever board token.
