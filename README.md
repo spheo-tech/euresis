@@ -36,6 +36,7 @@ The user interacts with the system mainly to:
 | [docs/techstack.md](docs/techstack.md) | The chosen stack, and what was rejected |
 | [docs/adr/](docs/adr/) | Architecture decision records — what we chose and why |
 | [docs/rulebook/](docs/rulebook/) | Binding code conventions (frontend, backend, git) |
+| [docs/phases/](docs/phases/) | Implementation plans, one per delivery phase |
 
 ---
 
