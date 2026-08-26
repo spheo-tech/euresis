@@ -28,7 +28,8 @@ reason alone.
 | Queue | Cloudflare Queues | [ADR-0003](adr/0003-backend-framework-hono-on-cloudflare-workers.md) |
 | Scheduling | Cloudflare Cron Triggers, single dispatcher | [ADR-0002](adr/0002-free-tier-only-constraint.md) |
 | Validation | Zod, shared front and back | [ADR-0003](adr/0003-backend-framework-hono-on-cloudflare-workers.md) |
-| AI | Not yet decided | — |
+| AI — generation | Groq (Llama 3.3 70B) | [ADR-0005](adr/0005-ai-provider-strategy.md) |
+| AI — embeddings | Cloudflare Workers AI (`bge-m3`) | [ADR-0005](adr/0005-ai-provider-strategy.md) |
 | Auth | Not yet decided | — |
 
 ---
@@ -106,12 +107,34 @@ short, resumable invocations:
 
 ---
 
+## AI
+
+Split by workload, because no single free tier covers both
+([ADR-0005](adr/0005-ai-provider-strategy.md)):
+
+| Workload | Provider | Free allowance |
+| --- | --- | --- |
+| Generation, classification | **Groq**, Llama 3.3 70B | ~1,000 req/day |
+| Embeddings | **Cloudflare Workers AI**, `bge-m3` | ~1,850 req/day within the shared pool |
+| Overflow, public content only | **Gemini 2.5 Flash-Lite** | ~1,000 req/day |
+
+Two facts drove this:
+
+- **Workers AI cannot do generation at our budget.** Its 10,000 daily Neurons buy
+  roughly **38** small-model generations — but roughly **1,850** embeddings. It
+  earns its place on embeddings alone.
+- **Gemini's free tier trains on submitted prompts** and permits human review.
+  Since the platform handles résumés and salary expectations, Groq — which does
+  not train on user data on any tier — is the default. Gemini is used only for
+  content that was already public.
+
+AI is rationed by architecture, not by intention: deterministic code first, model
+calls only past a pre-filter, embeddings preferred over generation, cached by
+content hash, batched, and checked against a budget counter that degrades rather
+than fails.
+
 ## Still undecided
 
-- **AI provider.** The hardest remaining problem: inference is paid per token
-  almost everywhere. Per ADR-0002 rule 5, AI is rationed rather than ambient —
-  deterministic code does the bulk work and AI is spent only where it changes a
-  user-visible outcome.
 - **Auth provider.**
 - **Database access layer** — an ORM with libSQL support, or hand-written SQL.
 - **Observability** within free-tier constraints.
