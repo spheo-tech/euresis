@@ -27,7 +27,7 @@ interface AuthShellProps {
 export function AuthShell({ title, subtitle, aside, children, footer }: AuthShellProps) {
   return (
     <main className="min-h-dvh lg:grid lg:grid-cols-[1fr_1.1fr]">
-      <div className="hidden lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-border lg:bg-surface lg:p-12">
+      <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-border lg:bg-surface/50 lg:p-12">
         <span className="text-lg font-semibold text-heading">Euresis</span>
         {aside}
         <p className="text-xs text-secondary">Your résumé stays private to your account.</p>
@@ -71,7 +71,7 @@ interface CardProps {
 
 export function Card({ children, className }: CardProps) {
   return (
-    <div className={cn("rounded-2xl border border-border bg-surface p-5 sm:p-6", className)}>
+    <div className={cn("surface-card rounded-2xl p-5 sm:p-6", className)}>
       {children}
     </div>
   );
