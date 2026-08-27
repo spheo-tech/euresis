@@ -11,7 +11,7 @@ import { PreferenceFields, ProfileFields } from "~/components/onboarding/Profile
 import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
 import { Button } from "~/components/ui/Button";
 import { ProfileHeader } from "~/components/settings/ProfileHeader";
-import { AppShell, Card } from "~/components/ui/Layout";
+import { AppShell, Card, StickyBar } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
@@ -59,7 +59,7 @@ export default function Settings() {
 
   return (
     <>
-      <AppShell className="max-w-3xl pb-32">
+      <AppShell narrow className="pb-32">
         <ProfileHeader
           name={profile.fullName}
           email={profile.email}
@@ -124,13 +124,11 @@ export default function Settings() {
           Sign out
         </Button>
 
-        <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 px-5 py-4 backdrop-blur sm:bottom-0 sm:left-64">
-          <div className="mx-auto max-w-3xl">
+        <StickyBar withNav>
             <Button size="lg" fullWidth loading={updateProfile.isPending} onClick={handleSave}>
               {saved ? "Saved" : "Save changes"}
             </Button>
-          </div>
-        </div>
+        </StickyBar>
       </AppShell>
       <NavBar />
     </>
