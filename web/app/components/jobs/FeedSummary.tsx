@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "~/components/ui/Icon";
+import { cn } from "~/lib/cn";
 import type { JobListItem } from "~/types/api";
 
 interface Stat {
@@ -21,28 +22,31 @@ export function FeedSummary({ jobs }: { jobs: JobListItem[] }) {
   ];
 
   return (
-    <ul className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
       {stats.map((stat) => (
-        <li key={stat.label} className="surface-card rounded-2xl p-4">
-          <span
-            className={
-              stat.accent
-                ? "ring-primary-soft mb-3 flex size-9 items-center justify-center rounded-xl bg-primary-muted text-primary"
-                : "mb-3 flex size-9 items-center justify-center rounded-xl bg-surface-raised text-secondary"
-            }
-          >
-            <Icon name={stat.icon} size={17} />
-          </span>
+        <li
+          key={stat.label}
+          className={cn(
+            "surface-card rounded-2xl px-3.5 py-3 lg:px-5 lg:py-4",
+            stat.accent && "border-primary/25",
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <Icon
+              name={stat.icon}
+              size={15}
+              className={stat.accent ? "text-primary" : "text-secondary"}
+            />
+            <span className="truncate text-xs text-secondary">{stat.label}</span>
+          </div>
           <p
-            className={
-              stat.accent
-                ? "text-2xl font-semibold tracking-tight text-primary"
-                : "text-2xl font-semibold tracking-tight text-heading"
-            }
+            className={cn(
+              "mt-1.5 text-2xl font-semibold tracking-tight lg:text-3xl",
+              stat.accent ? "text-primary" : "text-heading",
+            )}
           >
             {stat.value}
           </p>
-          <p className="mt-0.5 text-xs text-secondary">{stat.label}</p>
         </li>
       ))}
     </ul>
