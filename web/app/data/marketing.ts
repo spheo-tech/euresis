@@ -68,3 +68,21 @@ export const HOW_IT_WORKS = [
     body: "Open a prepared application, check the answers, and send it.",
   },
 ];
+
+export const AUTH_HIGHLIGHTS: { title: string; body: string; icon: IconName }[] = [
+  {
+    title: "One résumé, no forms",
+    body: "Upload it once. Your skills, roles, and experience are read for you.",
+    icon: "file",
+  },
+  {
+    title: "Matches while you are away",
+    body: "Jobs are collected and scored in the background, ranked by the time you return.",
+    icon: "search",
+  },
+  {
+    title: "Applications ready to send",
+    body: "Answers are drafted from your profile. Nothing is sent without your approval.",
+    icon: "sparkle",
+  },
+];
