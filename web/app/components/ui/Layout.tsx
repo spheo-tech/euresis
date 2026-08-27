@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { ROUTES } from "~/data/constants";
 import { cn } from "~/lib/cn";
 
 interface AppShellProps {
@@ -8,8 +10,8 @@ interface AppShellProps {
 
 export function AppShell({ children, className }: AppShellProps) {
   return (
-    <div className="min-h-dvh pb-20 sm:pb-0 sm:pl-64">
-      <div className={cn("mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10", className)}>
+    <div className="min-h-dvh pb-24 sm:pb-0 sm:pl-64">
+      <div className={cn("mx-auto w-full max-w-6xl px-4 py-6 sm:px-10 sm:py-12", className)}>
         {children}
       </div>
     </div>
@@ -26,20 +28,31 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, aside, children, footer }: AuthShellProps) {
   return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-[1fr_1.1fr]">
-      <div className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-border lg:bg-surface/50 lg:p-12">
-        <span className="text-lg font-semibold text-heading">Euresis</span>
+    <main className="min-h-dvh lg:grid lg:grid-cols-[1.05fr_1fr] xl:grid-cols-[1.15fr_1fr]">
+      <div className="relative hidden overflow-hidden border-r border-border bg-surface/40 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+        <Link to={ROUTES.home} className="relative text-lg font-semibold tracking-tight text-heading">
+          Euresis
+        </Link>
         {aside}
-        <p className="text-xs text-secondary">Your résumé stays private to your account.</p>
+        <p className="relative text-xs text-secondary">
+          Your résumé stays private to your account.
+        </p>
       </div>
 
-      <div className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-8">
-        <div className="mx-auto w-full max-w-md">
-          <span className="mb-8 block text-lg font-semibold text-heading lg:hidden">Euresis</span>
-          <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-2 text-sm text-secondary">{subtitle}</p>}
+      <div className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-[26rem]">
+          <Link
+            to={ROUTES.home}
+            className="mb-10 block text-lg font-semibold tracking-tight text-heading lg:hidden"
+          >
+            Euresis
+          </Link>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-3xl">
+            {title}
+          </h1>
+          {subtitle && <p className="mt-2.5 text-sm leading-relaxed text-secondary">{subtitle}</p>}
           <div className="mt-8">{children}</div>
-          {footer && <div className="mt-6">{footer}</div>}
+          {footer && <div className="mt-7">{footer}</div>}
         </div>
       </div>
     </main>
