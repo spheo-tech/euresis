@@ -33,8 +33,8 @@ export function NavBar() {
         </ul>
       </nav>
 
-      <nav className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface px-4 py-8 sm:flex">
-        <span className="mb-10 px-3 text-lg font-semibold text-heading">Euresis</span>
+      <nav className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface/60 px-4 py-8 backdrop-blur sm:flex">
+        <span className="mb-10 px-3 text-lg font-semibold tracking-tight text-heading">Euresis</span>
         <ul className="flex flex-col gap-1">
           {ITEMS.map((item) => (
             <li key={item.to}>
