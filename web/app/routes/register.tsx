@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { useRegister } from "~/api/auth";
+import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
 import { AuthShell, Steps } from "~/components/ui/Layout";
@@ -41,12 +42,7 @@ export default function Register() {
     <AuthShell
       title="Create your account"
       subtitle="Takes a minute. You will add your résumé next."
-      aside={
-        <p className="max-w-xs text-sm text-secondary">
-          Euresis reads your résumé once, then finds and scores jobs that match it — so you stop
-          searching and start choosing.
-        </p>
-      }
+      aside={<AuthAside headline="Start where the market already is." />}
       footer={
         <p className="text-center text-sm text-secondary">
           Already have an account{" "}
