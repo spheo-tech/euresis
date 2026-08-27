@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useParseStatus } from "~/api/profile";
+import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { AuthShell, Steps } from "~/components/ui/Layout";
@@ -53,12 +54,7 @@ export default function RegisterParsing() {
     <AuthShell
       title="Reading your résumé"
       subtitle="This usually takes under a minute. You can leave this page and come back."
-      aside={
-        <p className="max-w-xs text-sm text-secondary">
-          We extract your skills, experience, and education, then hand it back to you for review.
-          Nothing goes live until you confirm.
-        </p>
-      }
+      aside={<AuthAside headline="Reading your experience now." />}
     >
       <Steps steps={ONBOARDING_STEPS} current={1} />
       <ParseProgress stage={isLoading ? "pending" : (data?.stage ?? "pending")} />
