@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useLogin } from "~/api/auth";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
+import { AuthShell } from "~/components/ui/Layout";
 import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
@@ -17,7 +18,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const NEXT_ROUTE: Record<string, string> = {
-  pending: ROUTES.parsing,
+  pending: ROUTES.resume,
   extracting: ROUTES.parsing,
   structuring: ROUTES.parsing,
   ready: ROUTES.review,
@@ -45,18 +46,31 @@ export default function Login() {
   });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <header className="mb-7">
-        <h1 className="text-2xl font-semibold">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-secondary">Sign in to see your matches.</p>
-      </header>
-
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to see your matches."
+      aside={
+        <p className="max-w-xs text-sm text-secondary">
+          New jobs are collected and scored while you are away. Your feed is ranked by the time you
+          return.
+        </p>
+      }
+      footer={
+        <p className="text-center text-sm text-secondary">
+          New here{" "}
+          <Link to={ROUTES.register} className="font-medium text-primary hover:underline">
+            Create an account
+          </Link>
+        </p>
+      }
+    >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <InputField
           label="Email"
           type="email"
           inputMode="email"
           autoComplete="email"
+          placeholder="you@example.com"
           error={form.formState.errors.email?.message}
           {...form.register("email")}
         />
@@ -79,13 +93,6 @@ export default function Login() {
           Sign in
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-secondary">
-        New here{" "}
-        <Link to={ROUTES.register} className="font-medium text-primary">
-          Create an account
-        </Link>
-      </p>
-    </main>
+    </AuthShell>
   );
 }
