@@ -1,6 +1,7 @@
 export const ROUTES = {
   home: "/",
   register: "/register",
+  resume: "/register/resume",
   parsing: "/register/parsing",
   review: "/register/review",
   manual: "/register/manual",
@@ -15,6 +16,8 @@ export const ROUTES = {
 export const RESUME_ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 export const MIN_PASSWORD_LENGTH = 10;
+
+export const ONBOARDING_STEPS = ["Account", "Résumé", "Review"];
 
 export const SCORE_FILTERS = [
   { label: "All", value: 0 },
