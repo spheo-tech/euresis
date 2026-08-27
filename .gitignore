@@ -11,3 +11,5 @@ coverage/
 .DS_Store
 Thumbs.db
 .react-router/
+local.db
+local.db-*
