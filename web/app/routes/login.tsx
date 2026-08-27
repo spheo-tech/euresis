@@ -7,7 +7,7 @@ import { useLogin } from "~/api/auth";
 import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
-import { AuthShell } from "~/components/ui/Layout";
+import { AuthShell } from "~/components/ui/AuthShell";
 import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
