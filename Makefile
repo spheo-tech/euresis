@@ -14,7 +14,7 @@ help:
 	@echo "  make build       production build of both projects"
 	@echo "  make reset       delete local database and build output"
 	@echo ""
-	@echo "  API  http://127.0.0.1:8787      web  http://localhost:5173"
+	@echo "  API  http://localhost:8787      web  http://localhost:5173"
 	@echo ""
 
 setup: install env
@@ -35,7 +35,7 @@ env:
 	fi
 
 dev:
-	@echo "API  http://127.0.0.1:8787"
+	@echo "API  http://localhost:8787"
 	@echo "web  http://localhost:5173"
 	@trap 'kill 0' INT TERM; \
 	node scripts/dev-server.mjs & \
