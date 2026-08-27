@@ -2,7 +2,7 @@ import { createMutation, createQuery } from "react-query-kit";
 import { request } from "~/lib/api-client";
 import type { ParseStatus, ProfileResponse } from "~/types/api";
 
-const POLL_INTERVAL_MS = 2500;
+const POLL_INTERVAL_MS = 1000;
 
 export const useParseStatus = createQuery<ParseStatus>({
   queryKey: ["profile", "parse-status"],
