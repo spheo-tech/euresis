@@ -4,6 +4,7 @@ import { useConfirmProfile, useProfile, useUpdateProfile } from "~/api/profile";
 import { EducationList, ExperienceList } from "~/components/onboarding/ExperienceList";
 import { PreferenceFields, ProfileFields } from "~/components/onboarding/ProfileFields";
 import { Button } from "~/components/ui/Button";
+import { StickyBar } from "~/components/ui/Layout";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
 import { draftToUpdate, useProfileDraft } from "~/hooks/useProfileDraft";
@@ -44,7 +45,7 @@ export default function RegisterReview() {
   const pending = updateProfile.isPending || confirmProfile.isPending;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-8 pb-28">
+    <main className="mx-auto w-full max-w-3xl px-5 py-8 pb-28 sm:px-8">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold">Check what we found</h1>
         <p className="mt-1.5 text-sm text-secondary">
@@ -84,13 +85,11 @@ export default function RegisterReview() {
         </p>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-5 py-4 backdrop-blur">
-        <div className="mx-auto max-w-2xl">
-          <Button size="lg" fullWidth loading={pending} onClick={handleConfirm}>
-            Confirm and find jobs
-          </Button>
-        </div>
-      </div>
+      <StickyBar>
+        <Button size="lg" fullWidth loading={pending} onClick={handleConfirm}>
+          Confirm and find jobs
+        </Button>
+      </StickyBar>
     </main>
   );
 }
