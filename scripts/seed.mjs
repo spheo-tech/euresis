@@ -1,4 +1,4 @@
-const API = process.env.API_URL ?? "http://127.0.0.1:8787";
+const API = process.env.API_URL ?? "http://localhost:8787";
 const EMAIL = process.env.SEED_EMAIL;
 const PASSWORD = process.env.SEED_PASSWORD;
 const KIND = process.env.SEED_KIND ?? "greenhouse";
