@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useApplications } from "~/api/applications";
+import { AppShell, PageHeader } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
 import { EmptyState, ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { APPLICATION_STATUS_LABELS, ROUTES } from "~/data/constants";
@@ -26,13 +27,11 @@ export default function Applications() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-3xl px-5 pb-24 pt-6 sm:pt-20">
-        <header className="mb-5">
-          <h1 className="text-2xl font-semibold">Applications</h1>
-          <p className="mt-1 text-sm text-secondary">
-            Everything prepared or sent on your behalf.
-          </p>
-        </header>
+      <AppShell>
+        <PageHeader
+          title="Applications"
+          subtitle="Everything prepared or sent on your behalf."
+        />
 
         {applications.length === 0 ? (
           <EmptyState
@@ -40,12 +39,12 @@ export default function Applications() {
             message="Applications you prepare will appear here."
           />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {applications.map((application) => (
               <li key={application.id}>
                 <Link
                   to={ROUTES.job(application.jobId)}
-                  className="block rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-primary/40"
+                  className="block h-full rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 hover:bg-surface-raised"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -76,7 +75,7 @@ export default function Applications() {
             ))}
           </ul>
         )}
-      </main>
+      </AppShell>
       <NavBar />
     </>
   );
