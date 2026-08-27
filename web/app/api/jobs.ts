@@ -26,6 +26,7 @@ export const useJobFeed = createInfiniteQuery<FeedResponse, FeedFilters, Error, 
   },
   initialPageParam: 0,
   getNextPageParam: (lastPage) => lastPage.nextOffset,
+  placeholderData: (previous) => previous,
 });
 
 export const useJob = createQuery<JobDetailResponse, { id: string }>({
