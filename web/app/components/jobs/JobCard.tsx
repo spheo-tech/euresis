@@ -13,11 +13,13 @@ export function JobCard({ job }: { job: JobListItem }) {
   return (
     <Link
       to={ROUTES.job(job.id)}
-      className="flex h-full flex-col rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 hover:bg-surface-raised"
+      className="surface-card group flex h-full flex-col rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-base font-medium text-heading">{job.title}</h3>
+          <h3 className="truncate text-base font-medium text-heading transition-colors group-hover:text-primary">
+            {job.title}
+          </h3>
           <p className="mt-0.5 truncate text-sm text-secondary">{job.companyName}</p>
         </div>
         <ScoreBadge score={job.score} />
