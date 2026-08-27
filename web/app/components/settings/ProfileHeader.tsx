@@ -1,3 +1,5 @@
+import { initialsFrom } from "~/lib/format";
+
 interface ProfileHeaderProps {
   name: string | null;
   email: string;
@@ -5,20 +7,11 @@ interface ProfileHeaderProps {
   skills: number;
 }
 
-function initials(name: string | null, email: string): string {
-  const source = name?.trim() || email;
-  const parts = source.split(/[\s@._-]+/).filter(Boolean);
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 export function ProfileHeader({ name, email, experience, skills }: ProfileHeaderProps) {
   return (
     <header className="surface-card mb-8 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
       <span className="ring-primary-soft flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-muted text-lg font-semibold text-primary">
-        {initials(name, email)}
+        {initialsFrom(name, email)}
       </span>
 
       <div className="min-w-0">
