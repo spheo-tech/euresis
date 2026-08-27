@@ -12,7 +12,7 @@ const ITEMS: { to: string; label: string; icon: IconName }[] = [
 export function NavBar() {
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden">
         <ul className="flex">
           {ITEMS.map((item) => (
             <li key={item.to} className="flex-1">
@@ -20,13 +20,20 @@ export function NavBar() {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
+                    "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
                     isActive ? "text-primary" : "text-secondary",
                   )
                 }
               >
-                <Icon name={item.icon} size={22} />
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" />
+                    )}
+                    <Icon name={item.icon} size={22} />
+                    {item.label}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
