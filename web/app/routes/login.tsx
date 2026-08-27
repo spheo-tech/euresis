@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { useLogin } from "~/api/auth";
+import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
 import { AuthShell } from "~/components/ui/Layout";
@@ -49,12 +50,7 @@ export default function Login() {
     <AuthShell
       title="Welcome back"
       subtitle="Sign in to see your matches."
-      aside={
-        <p className="max-w-xs text-sm text-secondary">
-          New jobs are collected and scored while you are away. Your feed is ranked by the time you
-          return.
-        </p>
-      }
+      aside={<AuthAside headline="Your matches have been piling up." />}
       footer={
         <p className="text-center text-sm text-secondary">
           New here{" "}
