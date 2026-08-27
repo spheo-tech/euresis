@@ -16,9 +16,23 @@ export default function JobDetail() {
   const { data, isLoading, error, refetch } = useJob({ variables: { id } });
   const prepare = usePrepareApplication();
 
-  if (isLoading) return <LoadingScreen />;
-  if (error || !data) {
-    return <ErrorScreen message="We could not load this job." onRetry={() => refetch()} />;
+  if (isLoading || error || !data) {
+    return (
+      <main className="mx-auto w-full max-w-3xl px-5 pt-6 sm:px-8 sm:pt-10">
+        <Link to={ROUTES.jobs} className="inline-block text-sm text-secondary">
+          ← Back to matches
+        </Link>
+        {isLoading ? (
+          <LoadingScreen inline />
+        ) : (
+          <ErrorScreen
+            inline
+            message="We could not load this job."
+            onRetry={() => refetch()}
+          />
+        )}
+      </main>
+    );
   }
 
   const { job, score, application } = data;
