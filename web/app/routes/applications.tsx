@@ -39,16 +39,16 @@ export default function Applications() {
             message="Applications you prepare will appear here."
           />
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {applications.map((application) => (
               <li key={application.id}>
                 <Link
                   to={ROUTES.job(application.jobId)}
-                  className="block h-full rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 hover:bg-surface-raised"
+                  className="surface-card group block h-full rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-medium text-heading">
+                      <h2 className="truncate text-base font-medium text-heading transition-colors group-hover:text-primary">
                         {application.title}
                       </h2>
                       <p className="truncate text-sm text-secondary">{application.companyName}</p>
