@@ -50,3 +50,14 @@ export function formatDateRange(started: string | null, ended: string | null, is
   if (!from && !to) return "";
   return `${from}${from && to ? " – " : ""}${to}`;
 }
+
+export function initialsFrom(name: string | null | undefined, fallback: string): string {
+  const source = name?.trim() || fallback;
+  const parts = source.split(/[\s@._-]+/).filter(Boolean);
+  return (
+    parts
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "?"
+  );
+}
