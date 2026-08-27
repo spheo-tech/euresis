@@ -1,61 +1,30 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
-import { ROUTES } from "~/data/constants";
+import { useProfile } from "~/api/profile";
 import { cn } from "~/lib/cn";
+import { TopBar } from "./TopBar";
 
 interface AppShellProps {
   children: ReactNode;
+  narrow?: boolean;
   className?: string;
 }
 
-export function AppShell({ children, className }: AppShellProps) {
+export function AppShell({ children, narrow = false, className }: AppShellProps) {
+  const { data } = useProfile();
+
   return (
     <div className="min-h-dvh pb-24 sm:pb-0 sm:pl-64">
-      <div className={cn("mx-auto w-full max-w-6xl px-4 py-6 sm:px-10 sm:py-12", className)}>
+      <TopBar name={data?.profile.fullName} email={data?.profile.email} />
+      <div
+        className={cn(
+          "mx-auto w-full px-4 pt-[calc(3.5rem+env(safe-area-inset-top)+1.25rem)] pb-6 sm:px-10 sm:py-12",
+          narrow ? "max-w-3xl" : "max-w-6xl",
+          className,
+        )}
+      >
         {children}
       </div>
     </div>
-  );
-}
-
-interface AuthShellProps {
-  title: string;
-  subtitle?: string;
-  aside?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-}
-
-export function AuthShell({ title, subtitle, aside, children, footer }: AuthShellProps) {
-  return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-[1.05fr_1fr] xl:grid-cols-[1.15fr_1fr]">
-      <div className="relative hidden overflow-hidden border-r border-border bg-surface/40 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
-        <Link to={ROUTES.home} className="relative text-lg font-semibold tracking-tight text-heading">
-          Euresis
-        </Link>
-        {aside}
-        <p className="relative text-xs text-secondary">
-          Your résumé stays private to your account.
-        </p>
-      </div>
-
-      <div className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
-        <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-[26rem]">
-          <Link
-            to={ROUTES.home}
-            className="mb-10 block text-lg font-semibold tracking-tight text-heading lg:hidden"
-          >
-            Euresis
-          </Link>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-3xl">
-            {title}
-          </h1>
-          {subtitle && <p className="mt-2.5 text-sm leading-relaxed text-secondary">{subtitle}</p>}
-          <div className="mt-8">{children}</div>
-          {footer && <div className="mt-7">{footer}</div>}
-        </div>
-      </div>
-    </main>
   );
 }
 
@@ -67,10 +36,12 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-secondary">{subtitle}</p>}
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6 sm:items-end sm:gap-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+        {subtitle && (
+          <p className="mt-1 hidden text-sm text-secondary sm:block">{subtitle}</p>
+        )}
       </div>
       {actions}
     </header>
