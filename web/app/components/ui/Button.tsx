@@ -12,7 +12,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-strong active:bg-primary-strong",
+  primary:
+    "bg-primary text-on-primary shadow-lg shadow-primary/20 hover:bg-primary-strong hover:shadow-primary/30 active:bg-primary-strong",
   secondary: "bg-surface-raised text-heading border border-border hover:border-primary/50",
   ghost: "text-secondary hover:text-heading hover:bg-surface",
   danger: "bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25",
@@ -20,7 +21,7 @@ const VARIANTS: Record<Variant, string> = {
 
 const SIZES: Record<Size, string> = {
   md: "min-h-11 px-4 text-sm",
-  lg: "min-h-13 px-6 text-base",
+  lg: "min-h-13 px-6 text-base font-semibold",
 };
 
 export function Button({
