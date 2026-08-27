@@ -33,6 +33,14 @@
   }
 
   body {
+    background-image:
+      radial-gradient(60rem 40rem at 12% -10%, rgba(61, 220, 132, 0.09), transparent 60%),
+      radial-gradient(50rem 34rem at 96% 4%, rgba(61, 220, 132, 0.055), transparent 62%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  body {
     @apply font-sans antialiased;
   }
 
@@ -46,4 +54,25 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }
+}
+
+@utility surface-card {
+  background-image: linear-gradient(160deg, var(--color-surface-raised), var(--color-surface));
+  border: 1px solid var(--color-border);
+}
+
+@utility surface-glow {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(120deg, var(--color-heading) 12%, var(--color-primary));
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ring-primary-soft {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 32%, transparent);
 }
