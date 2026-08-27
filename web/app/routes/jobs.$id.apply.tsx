@@ -9,6 +9,7 @@ import { useJob } from "~/api/jobs";
 import { AnswerEditor } from "~/components/applications/AnswerEditor";
 import { ApplicationSent } from "~/components/applications/ApplicationSent";
 import { Button } from "~/components/ui/Button";
+import { StickyBar } from "~/components/ui/Layout";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
@@ -99,7 +100,7 @@ export default function ApplyToJob() {
   const pending = saveAnswers.isPending || submit.isPending;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 pb-28 pt-6">
+    <main className="mx-auto w-full max-w-3xl px-5 pb-28 pt-6 sm:px-8 sm:pt-10">
       <Link to={ROUTES.job(id)} className="mb-4 inline-block text-sm text-secondary">
         ← Back
       </Link>
@@ -133,13 +134,11 @@ export default function ApplyToJob() {
         </p>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-5 py-4 backdrop-blur">
-        <div className="mx-auto max-w-2xl">
-          <Button size="lg" fullWidth loading={pending} onClick={handleSend}>
-            Send application
-          </Button>
-        </div>
-      </div>
+      <StickyBar>
+        <Button size="lg" fullWidth loading={pending} onClick={handleSend}>
+          Send application
+        </Button>
+      </StickyBar>
     </main>
   );
 }
