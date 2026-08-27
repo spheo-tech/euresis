@@ -18,11 +18,6 @@ const STATUS_TONE: Record<string, string> = {
 export default function Applications() {
   const { data, isLoading, error, refetch } = useApplications();
 
-  if (isLoading) return <LoadingScreen />;
-  if (error) {
-    return <ErrorScreen message="We could not load your applications." onRetry={() => refetch()} />;
-  }
-
   const applications = data?.applications ?? [];
 
   return (
@@ -33,7 +28,15 @@ export default function Applications() {
           subtitle="Everything prepared or sent on your behalf."
         />
 
-        {applications.length === 0 ? (
+        {isLoading ? (
+          <LoadingScreen inline message="Loading your applications" />
+        ) : error ? (
+          <ErrorScreen
+            inline
+            message="We could not load your applications."
+            onRetry={() => refetch()}
+          />
+        ) : applications.length === 0 ? (
           <EmptyState
             title="Nothing yet"
             message="Applications you prepare will appear here."
