@@ -79,14 +79,15 @@ export async function createUser(
   db: Db,
   email: string,
   passwordHash: string,
+  fullName: string,
 ): Promise<string> {
   const id = randomId();
   const now = nowIso();
   await execute(
     db,
-    `INSERT INTO users (id, email, password_hash, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?)`,
-    [id, email, passwordHash, now, now],
+    `INSERT INTO users (id, email, password_hash, full_name, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [id, email, passwordHash, fullName, now, now],
   );
   return id;
 }
