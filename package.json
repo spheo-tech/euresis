@@ -1,0 +1,22 @@
+{
+  "name": "euresis",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm run install:all && npm run env",
+    "install:all": "npm --prefix server install && npm --prefix web install",
+    "env": "node scripts/dev-vars.mjs",
+    "dev": "concurrently --names api,web --prefix-colors green,cyan --kill-others-on-fail \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "node scripts/dev-server.mjs",
+    "dev:web": "npm --prefix web run dev",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "node scripts/seed.mjs",
+    "test": "npm --prefix server test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck",
+    "check": "npm run typecheck && npm test",
+    "build": "npm --prefix web run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
