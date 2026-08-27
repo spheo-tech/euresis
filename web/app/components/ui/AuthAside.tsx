@@ -4,15 +4,6 @@ import { AUTH_HIGHLIGHTS } from "~/data/marketing";
 export function AuthAside({ headline }: { headline: string }) {
   return (
     <>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 -left-24 size-[26rem] rounded-full bg-primary/10 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-32 -bottom-40 size-[30rem] rounded-full bg-primary/6 blur-3xl"
-      />
-
       <div className="relative max-w-sm">
         <h2 className="text-3xl font-semibold leading-tight tracking-tight text-heading">
           {headline}
