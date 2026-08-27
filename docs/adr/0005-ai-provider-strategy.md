@@ -53,8 +53,44 @@ counter in front of both.
 | Workload | Provider | Why |
 | --- | --- | --- |
 | Text generation and classification | **Groq** (Llama 3.3 70B) | 1,000 req/day free, fast, and contractually does not train on our data |
-| Embeddings | **Cloudflare Workers AI** (`bge-m3`) | ~1,850/day within the free pool, and runs in-process on the Worker with no external call |
+| Embeddings | **Cloudflare Workers AI** (`bge-m3`) | ~1,850/day within the free pool, and reached via a binding rather than an outbound call, so it spends no subrequest |
 | Overflow / fallback | **Gemini 2.5 Flash-Lite** | Another ~1,000 req/day, used only for non-sensitive content |
+
+### Who runs these models, and what they cost us in infrastructure
+
+Stated explicitly because it is easy to assume otherwise later:
+
+| Provider | Operated by | Model | Model weights |
+| --- | --- | --- | --- |
+| Groq | Groq Inc., on LPU inference hardware | Llama 3.3 70B | Meta, open weights |
+| Cloudflare Workers AI | Cloudflare | `bge-m3` | BAAI, open weights |
+| Gemini | Google | Gemini 2.5 Flash-Lite | Google, proprietary |
+
+**No Anthropic or OpenAI model is used**, and none was a candidate: neither offers
+a free API tier, so both are excluded by [ADR-0002](0002-free-tier-only-constraint.md)
+before any question of quality arises.
+
+**All three are provider-hosted, so none adds infrastructure of ours.** There is
+no GPU to rent, no weights to store, and no inference server to operate — that is
+precisely why self-hosted open weights was rejected below. In dollar terms the AI
+layer is free and adds nothing to running cost.
+
+It is not free of *budget*, though, and the distinction matters when writing a
+collector:
+
+- **Groq and Gemini are outbound HTTP calls** from the Worker, so each one spends
+  one of the **50 subrequests per invocation** allowed by
+  [ADR-0003](0003-backend-framework-hono-on-cloudflare-workers.md). An AI call
+  inside a collector loop competes with that collector's source fetches for the
+  same allowance.
+- **Workers AI is not an outbound call.** It is reached through a runtime binding
+  and costs no subrequest — but its Neurons are billed to the **same Cloudflare
+  account** as our Workers, Queues, and KV, so it shares a quota pool with our
+  compute rather than being independent of it.
+
+So the AI layer spans three separate free quotas at zero dollars, one of which is
+entangled with our own compute account. The budget counter tracks all three for
+that reason.
 
 ### Groq is the default, and the reason is privacy, not just quota
 
