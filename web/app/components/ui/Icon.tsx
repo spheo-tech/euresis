@@ -13,7 +13,8 @@ export type IconName =
   | "file"
   | "location"
   | "wallet"
-  | "building";
+  | "building"
+  | "bell";
 
 const PATHS: Record<IconName, string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4.2-4.2",
@@ -28,6 +29,7 @@ const PATHS: Record<IconName, string> = {
   file: "M13 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8m-5-5 5 5m-5-5v5h5",
   location: "M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   wallet: "M3 8a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2M3 8v9a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3M3 8h16m2 3h-4a2 2 0 1 0 0 4h4v-4Z",
+  bell: "M18 9a6 6 0 1 0-12 0c0 4.5-1.5 5.5-1.5 6.5h15C19.5 14.5 18 13.5 18 9ZM10 19a2 2 0 0 0 4 0",
   building: "M4 21V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M14 10h5a1 1 0 0 1 1 1v10M4 21h17M8 9h2M8 13h2M8 17h2",
 };
 
