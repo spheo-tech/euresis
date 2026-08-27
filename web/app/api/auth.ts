@@ -2,24 +2,31 @@ import { createMutation } from "react-query-kit";
 import { request } from "~/lib/api-client";
 
 interface RegisterVariables {
+  fullName: string;
   email: string;
   password: string;
-  resume: File;
 }
 
 interface RegisterResponse {
   userId: string;
-  resumeId: string;
   profileStatus: string;
 }
 
 export const useRegister = createMutation<RegisterResponse, RegisterVariables>({
-  mutationFn: async ({ email, password, resume }) => {
+  mutationFn: (variables) =>
+    request<RegisterResponse>("/auth/register", { method: "POST", body: variables }),
+});
+
+interface UploadResumeResponse {
+  resumeId: string;
+  profileStatus: string;
+}
+
+export const useUploadResume = createMutation<UploadResumeResponse, { resume: File }>({
+  mutationFn: ({ resume }) => {
     const form = new FormData();
-    form.set("email", email);
-    form.set("password", password);
     form.set("resume", resume);
-    return request<RegisterResponse>("/auth/register", { method: "POST", body: form });
+    return request<UploadResumeResponse>("/profile/resume", { method: "POST", body: form });
   },
 });
 
