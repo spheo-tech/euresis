@@ -4,13 +4,14 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { useRegister } from "~/api/auth";
-import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
-import { MIN_PASSWORD_LENGTH, ROUTES } from "~/data/constants";
+import { AuthShell, Steps } from "~/components/ui/Layout";
+import { MIN_PASSWORD_LENGTH, ONBOARDING_STEPS, ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
 const schema = z.object({
+  fullName: z.string().trim().min(1, "Enter your name"),
   email: z.string().email("Enter a valid email"),
   password: z.string().min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters`),
 });
@@ -19,25 +20,16 @@ type FormValues = z.infer<typeof schema>;
 
 export default function Register() {
   const navigate = useNavigate();
-  const [resume, setResume] = useState<File | null>(null);
-  const [resumeError, setResumeError] = useState<string>();
   const [submitError, setSubmitError] = useState<string>();
 
   const register = useRegister();
   const form = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (!resume) {
-      setResumeError("Upload your résumé to continue");
-      return;
-    }
-
-    setResumeError(undefined);
     setSubmitError(undefined);
-
     try {
-      await register.mutateAsync({ ...values, resume });
-      navigate(ROUTES.parsing);
+      await register.mutateAsync(values);
+      navigate(ROUTES.resume);
     } catch (error) {
       setSubmitError(
         error instanceof ApiError ? error.message : "Could not create your account. Try again.",
@@ -46,16 +38,34 @@ export default function Register() {
   });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <header className="mb-7">
-        <h1 className="text-2xl font-semibold">Start with your résumé</h1>
-        <p className="mt-1.5 text-sm text-secondary">
-          We read it once and build your profile. You review everything before it goes live.
+    <AuthShell
+      title="Create your account"
+      subtitle="Takes a minute. You will add your résumé next."
+      aside={
+        <p className="max-w-xs text-sm text-secondary">
+          Euresis reads your résumé once, then finds and scores jobs that match it — so you stop
+          searching and start choosing.
         </p>
-      </header>
+      }
+      footer={
+        <p className="text-center text-sm text-secondary">
+          Already have an account{" "}
+          <Link to={ROUTES.login} className="font-medium text-primary hover:underline">
+            Sign in
+          </Link>
+        </p>
+      }
+    >
+      <Steps steps={ONBOARDING_STEPS} current={0} />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <ResumeDropzone file={resume} onSelect={setResume} error={resumeError} />
+        <InputField
+          label="Full name"
+          autoComplete="name"
+          placeholder="Ada Lovelace"
+          error={form.formState.errors.fullName?.message}
+          {...form.register("fullName")}
+        />
 
         <InputField
           label="Email"
@@ -71,7 +81,7 @@ export default function Register() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          placeholder="At least 10 characters"
+          placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
           error={form.formState.errors.password?.message}
           {...form.register("password")}
         />
@@ -86,13 +96,6 @@ export default function Register() {
           Create account
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-secondary">
-        Already have an account{" "}
-        <Link to={ROUTES.login} className="font-medium text-primary">
-          Sign in
-        </Link>
-      </p>
-    </main>
+    </AuthShell>
   );
 }
