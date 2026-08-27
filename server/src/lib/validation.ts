@@ -8,6 +8,7 @@ export const passwordSchema = z
   .max(200);
 
 export const registerSchema = z.object({
+  fullName: z.string().trim().min(1, "Enter your name").max(120),
   email: emailSchema,
   password: passwordSchema,
 });
