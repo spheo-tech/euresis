@@ -31,9 +31,23 @@ export default function Settings() {
   const [resume, setResume] = useState<File | null>(null);
   const [saved, setSaved] = useState(false);
 
-  if (isLoading) return <LoadingScreen />;
-  if (error || !data) {
-    return <ErrorScreen message="We could not load your profile." onRetry={() => refetch()} />;
+  if (isLoading || error || !data) {
+    return (
+      <>
+        <AppShell narrow>
+          {isLoading ? (
+            <LoadingScreen inline message="Loading your profile" />
+          ) : (
+            <ErrorScreen
+              inline
+              message="We could not load your profile."
+              onRetry={() => refetch()}
+            />
+          )}
+        </AppShell>
+        <NavBar />
+      </>
+    );
   }
 
   const profile = data.profile;
