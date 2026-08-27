@@ -6,8 +6,30 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, "..", "migrations");
 
-const url = process.env.TURSO_DATABASE_URL ?? "file:local.db";
-const authToken = process.env.TURSO_AUTH_TOKEN;
+async function readDevVars() {
+  try {
+    const contents = await readFile(join(here, "..", ".dev.vars"), "utf8");
+    return Object.fromEntries(
+      contents
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => {
+          const separator = line.indexOf("=");
+          const key = line.slice(0, separator).trim();
+          const value = line.slice(separator + 1).trim();
+          return [key, value.replace(/^["']|["']$/g, "")];
+        }),
+    );
+  } catch {
+    return {};
+  }
+}
+
+const devVars = await readDevVars();
+
+const url = process.env.TURSO_DATABASE_URL ?? devVars.TURSO_DATABASE_URL ?? "file:local.db";
+const authToken = process.env.TURSO_AUTH_TOKEN ?? devVars.TURSO_AUTH_TOKEN;
 
 const db = createClient(authToken ? { url, authToken } : { url });
 
