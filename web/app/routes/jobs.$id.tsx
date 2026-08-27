@@ -3,6 +3,7 @@ import { usePrepareApplication } from "~/api/applications";
 import { useJob } from "~/api/jobs";
 import { ScoreBadge } from "~/components/jobs/ScoreBadge";
 import { Button } from "~/components/ui/Button";
+import { StickyBar } from "~/components/ui/Layout";
 import { Chip } from "~/components/ui/Chip";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
@@ -34,7 +35,7 @@ export default function JobDetail() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 pb-28 pt-6">
+    <main className="mx-auto w-full max-w-3xl px-5 pb-28 pt-6 sm:px-8 sm:pt-10">
       <Link to={ROUTES.jobs} className="mb-4 inline-block text-sm text-secondary">
         ← Back to matches
       </Link>
@@ -90,19 +91,17 @@ export default function JobDetail() {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-5 py-4 backdrop-blur">
-        <div className="mx-auto max-w-2xl">
-          {alreadySent ? (
-            <Button variant="secondary" size="lg" fullWidth disabled>
-              Application sent
-            </Button>
-          ) : (
-            <Button size="lg" fullWidth loading={prepare.isPending} onClick={handleApply}>
-              Prepare application
-            </Button>
-          )}
-        </div>
-      </div>
+      <StickyBar>
+        {alreadySent ? (
+          <Button variant="secondary" size="lg" fullWidth disabled>
+            Application sent
+          </Button>
+        ) : (
+          <Button size="lg" fullWidth loading={prepare.isPending} onClick={handleApply}>
+            Prepare application
+          </Button>
+        )}
+      </StickyBar>
     </main>
   );
 }
