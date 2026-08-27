@@ -10,6 +10,7 @@ import {
 import { PreferenceFields, ProfileFields } from "~/components/onboarding/ProfileFields";
 import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
 import { Button } from "~/components/ui/Button";
+import { AppShell } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
@@ -57,7 +58,7 @@ export default function Settings() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-2xl px-5 pb-28 pt-6 sm:pt-20">
+      <AppShell className="max-w-3xl pb-32">
         <header className="mb-6">
           <h1 className="text-2xl font-semibold">{profile.fullName ?? "Your profile"}</h1>
           <p className="mt-1 text-sm text-secondary">
@@ -122,14 +123,14 @@ export default function Settings() {
           Sign out
         </Button>
 
-        <div className="fixed inset-x-0 bottom-14 border-t border-border bg-background/95 px-5 py-4 backdrop-blur sm:bottom-0">
-          <div className="mx-auto max-w-2xl">
+        <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 px-5 py-4 backdrop-blur sm:bottom-0 sm:left-64">
+          <div className="mx-auto max-w-3xl">
             <Button size="lg" fullWidth loading={updateProfile.isPending} onClick={handleSave}>
               {saved ? "Saved" : "Save changes"}
             </Button>
           </div>
         </div>
-      </main>
+      </AppShell>
       <NavBar />
     </>
   );
