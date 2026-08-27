@@ -7,7 +7,8 @@ import { useRegister } from "~/api/auth";
 import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { InputField } from "~/components/ui/Field";
-import { AuthShell, Steps } from "~/components/ui/Layout";
+import { AuthShell } from "~/components/ui/AuthShell";
+import { Steps } from "~/components/ui/Layout";
 import { MIN_PASSWORD_LENGTH, ONBOARDING_STEPS, ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
