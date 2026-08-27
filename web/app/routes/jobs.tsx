@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useJobFeed } from "~/api/jobs";
 import { FeedSummary } from "~/components/jobs/FeedSummary";
 import { JobCard } from "~/components/jobs/JobCard";
+import { ScoreFilters } from "~/components/jobs/ScoreFilters";
 import { Button } from "~/components/ui/Button";
-import { Icon } from "~/components/ui/Icon";
 import { AppShell, PageHeader } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
-import { EmptyState, ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
-import { ROUTES, SCORE_FILTERS } from "~/data/constants";
+import { EmptyState, ErrorScreen, JobCardSkeleton } from "~/components/ui/Screens";
+import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 import { cn } from "~/lib/cn";
 
@@ -20,18 +20,14 @@ export default function Jobs() {
     variables: minScore > 0 ? { minScore } : {},
   });
 
-  if (feed.isLoading) return <LoadingScreen message="Finding your matches" />;
+  const unauthorized = feed.error instanceof ApiError && feed.error.status === 401;
 
-  if (feed.error instanceof ApiError && feed.error.status === 401) {
-    navigate(ROUTES.login, { replace: true });
-    return <LoadingScreen />;
-  }
-
-  if (feed.error) {
-    return <ErrorScreen message="We could not load your jobs." onRetry={() => feed.refetch()} />;
-  }
+  useEffect(() => {
+    if (unauthorized) navigate(ROUTES.login, { replace: true });
+  }, [unauthorized, navigate]);
 
   const jobs = feed.data?.pages.flatMap((page) => page.jobs) ?? [];
+  const showSkeletons = feed.isPending && jobs.length === 0;
 
   return (
     <>
@@ -42,46 +38,45 @@ export default function Jobs() {
           actions={
             <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-secondary">
               <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-              Collecting
+              {feed.isFetching ? "Updating" : "Collecting"}
             </span>
           }
         />
 
-        {jobs.length > 0 && <FeedSummary jobs={jobs} />}
+        {!showSkeletons && jobs.length > 0 && <FeedSummary jobs={jobs} />}
 
-        <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1">
-          <Icon name="search" size={15} className="hidden shrink-0 text-secondary sm:block" />
-          {SCORE_FILTERS.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              onClick={() => setMinScore(filter.value)}
-              className={cn(
-                "min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
-                minScore === filter.value
-                  ? "border-primary bg-primary-muted text-primary"
-                  : "border-border text-secondary hover:border-primary/40 hover:text-heading",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
+        <ScoreFilters value={minScore} onChange={setMinScore} />
+
+        <div className={cn("transition-opacity", feed.isPlaceholderData && "opacity-50")}>
+          {showSkeletons ? (
+            <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+              {Array.from({ length: 6 }, (_, index) => (
+                <li key={index}>
+                  <JobCardSkeleton />
+                </li>
+              ))}
+            </ul>
+          ) : feed.error && !unauthorized ? (
+            <ErrorScreen
+              inline
+              message="We could not load your jobs."
+              onRetry={() => feed.refetch()}
+            />
+          ) : jobs.length === 0 ? (
+            <EmptyState
+              title="No matches yet"
+              message="We are still collecting jobs that fit your profile. This page updates itself as they arrive."
+            />
+          ) : (
+            <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+              {jobs.map((job) => (
+                <li key={job.id}>
+                  <JobCard job={job} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-
-        {jobs.length === 0 ? (
-          <EmptyState
-            title="No matches yet"
-            message="We are still collecting jobs that fit your profile. This page updates itself as they arrive."
-          />
-        ) : (
-          <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-            {jobs.map((job) => (
-              <li key={job.id}>
-                <JobCard job={job} />
-              </li>
-            ))}
-          </ul>
-        )}
 
         {feed.hasNextPage && (
           <div className="mt-6 sm:flex sm:justify-center">
