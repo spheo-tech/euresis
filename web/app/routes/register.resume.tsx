@@ -4,7 +4,8 @@ import { useUploadResume } from "~/api/auth";
 import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
 import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
-import { AuthShell, Steps } from "~/components/ui/Layout";
+import { AuthShell } from "~/components/ui/AuthShell";
+import { Steps } from "~/components/ui/Layout";
 import { ONBOARDING_STEPS, ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
