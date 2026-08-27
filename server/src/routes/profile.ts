@@ -8,7 +8,6 @@ import { findActiveResume } from "../repositories/resumes";
 import { listUserSkills } from "../repositories/skills";
 import { findById } from "../repositories/users";
 import { registerProfileEdit } from "./profile-edit";
-import { registerProfileResume } from "./profile-resume";
 import { registerProfileSettings } from "./profile-settings";
 
 const STAGE_MESSAGES: Record<string, string> = {
@@ -87,5 +86,4 @@ profileRoutes.get("/", async (c) => {
 });
 
 registerProfileEdit(profileRoutes);
-registerProfileResume(profileRoutes);
 registerProfileSettings(profileRoutes);
