@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useParseStatus } from "~/api/profile";
 import { Button } from "~/components/ui/Button";
+import { Icon } from "~/components/ui/Icon";
+import { AuthShell, Steps } from "~/components/ui/Layout";
 import { ParseProgress } from "~/components/onboarding/ParseProgress";
 import { ErrorScreen } from "~/components/ui/Screens";
-import { ROUTES } from "~/data/constants";
+import { ONBOARDING_STEPS, ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 
 export default function RegisterParsing() {
@@ -28,33 +30,38 @@ export default function RegisterParsing() {
 
   if (data?.stage === "failed") {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 text-center">
-        <span className="text-3xl" aria-hidden>
-          📄
+      <AuthShell
+        title="We could not read that file"
+        subtitle={data.error ?? "This may be a scanned or image-only résumé."}
+      >
+        <span className="mb-6 flex size-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
+          <Icon name="file" size={24} />
         </span>
-        <h1 className="text-xl font-semibold">We could not read that file</h1>
-        <p className="text-sm text-secondary">
-          {data.error ?? "This may be a scanned or image-only résumé."}
-        </p>
-        <div className="mt-2 flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <Button size="lg" fullWidth onClick={() => navigate(ROUTES.manual)}>
             Enter details manually
           </Button>
-          <Button variant="secondary" size="lg" fullWidth onClick={() => navigate(ROUTES.settings)}>
+          <Button variant="secondary" size="lg" fullWidth onClick={() => navigate(ROUTES.resume)}>
             Upload a different file
           </Button>
         </div>
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <h1 className="text-xl font-semibold">Reading your résumé</h1>
-      <p className="mt-1.5 text-sm text-secondary">
-        This usually takes under a minute. You can leave this page and come back.
-      </p>
+    <AuthShell
+      title="Reading your résumé"
+      subtitle="This usually takes under a minute. You can leave this page and come back."
+      aside={
+        <p className="max-w-xs text-sm text-secondary">
+          We extract your skills, experience, and education, then hand it back to you for review.
+          Nothing goes live until you confirm.
+        </p>
+      }
+    >
+      <Steps steps={ONBOARDING_STEPS} current={1} />
       <ParseProgress stage={isLoading ? "pending" : (data?.stage ?? "pending")} />
-    </main>
+    </AuthShell>
   );
 }
