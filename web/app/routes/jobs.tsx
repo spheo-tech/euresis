@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useJobFeed } from "~/api/jobs";
 import { JobCard } from "~/components/jobs/JobCard";
 import { Button } from "~/components/ui/Button";
+import { AppShell, PageHeader } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
 import { EmptyState, ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES, SCORE_FILTERS } from "~/data/constants";
@@ -32,25 +33,23 @@ export default function Jobs() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-3xl px-5 pb-24 pt-6 sm:pt-20">
-        <header className="mb-5">
-          <h1 className="text-2xl font-semibold">Your matches</h1>
-          <p className="mt-1 text-sm text-secondary">
-            Scored against your profile and refreshed in the background.
-          </p>
-        </header>
+      <AppShell>
+        <PageHeader
+          title="Your matches"
+          subtitle="Scored against your profile and refreshed in the background."
+        />
 
-        <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+        <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
           {SCORE_FILTERS.map((filter) => (
             <button
               key={filter.value}
               type="button"
               onClick={() => setMinScore(filter.value)}
               className={cn(
-                "min-h-9 shrink-0 rounded-full border px-4 text-sm transition-colors",
+                "min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
                 minScore === filter.value
                   ? "border-primary bg-primary-muted text-primary"
-                  : "border-border text-secondary",
+                  : "border-border text-secondary hover:border-primary/40 hover:text-heading",
               )}
             >
               {filter.label}
@@ -64,7 +63,7 @@ export default function Jobs() {
             message="We are still collecting jobs that fit your profile. Check back shortly."
           />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {jobs.map((job) => (
               <li key={job.id}>
                 <JobCard job={job} />
@@ -74,18 +73,19 @@ export default function Jobs() {
         )}
 
         {feed.hasNextPage && (
-          <div className="mt-5">
+          <div className="mt-6 sm:flex sm:justify-center">
             <Button
               variant="secondary"
               fullWidth
               loading={feed.isFetchingNextPage}
               onClick={() => feed.fetchNextPage()}
+              className="sm:w-auto sm:px-10"
             >
               Load more
             </Button>
           </div>
         )}
-      </main>
+      </AppShell>
       <NavBar />
     </>
   );
