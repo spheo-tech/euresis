@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useUploadResume } from "~/api/auth";
 import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
+import { AuthAside } from "~/components/ui/AuthAside";
 import { Button } from "~/components/ui/Button";
 import { AuthShell, Steps } from "~/components/ui/Layout";
 import { ONBOARDING_STEPS, ROUTES } from "~/data/constants";
@@ -33,11 +34,7 @@ export default function RegisterResume() {
     <AuthShell
       title="Add your résumé"
       subtitle="We read it once to build your profile. You review everything before it goes live."
-      aside={
-        <p className="max-w-xs text-sm text-secondary">
-          PDF or DOCX, up to 5 MB. Nothing is shared with employers until you choose to apply.
-        </p>
-      }
+      aside={<AuthAside headline="One upload. That is the whole setup." />}
     >
       <Steps steps={ONBOARDING_STEPS} current={1} />
 
