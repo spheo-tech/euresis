@@ -112,11 +112,21 @@ short, resumable invocations:
 Split by workload, because no single free tier covers both
 ([ADR-0005](adr/0005-ai-provider-strategy.md)):
 
-| Workload | Provider | Free allowance |
-| --- | --- | --- |
-| Generation, classification | **Groq**, Llama 3.3 70B | ~1,000 req/day |
-| Embeddings | **Cloudflare Workers AI**, `bge-m3` | ~1,850 req/day within the shared pool |
-| Overflow, public content only | **Gemini 2.5 Flash-Lite** | ~1,000 req/day |
+| Workload | Provider | Model | Free allowance |
+| --- | --- | --- | --- |
+| Generation, classification | **Groq** | Llama 3.3 70B (Meta) | ~1,000 req/day |
+| Embeddings | **Cloudflare Workers AI** | `bge-m3` (BAAI) | ~1,850 req/day within the shared pool |
+| Overflow, public content only | **Google Gemini** | 2.5 Flash-Lite | ~1,000 req/day |
+
+All three are provider-hosted, so the AI layer adds **no infrastructure of ours** —
+no GPU, no weights, no inference server, and nothing to the dollar cost. No
+Anthropic or OpenAI model is used; neither has a free API tier, so both are ruled
+out by ADR-0002.
+
+It does spend two Cloudflare budgets, though: Groq and Gemini are outbound calls
+and each consumes one of the 50 subrequests per invocation, while Workers AI is
+reached by a binding (no subrequest) but draws Neurons from the same Cloudflare
+account as our compute.
 
 Two facts drove this:
 
