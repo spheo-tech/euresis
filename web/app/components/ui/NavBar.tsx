@@ -1,34 +1,61 @@
 import { NavLink } from "react-router";
 import { cn } from "~/lib/cn";
 import { ROUTES } from "~/data/constants";
+import { Icon, type IconName } from "./Icon";
 
-const ITEMS = [
-  { to: ROUTES.jobs, label: "Jobs", icon: "🔍" },
-  { to: ROUTES.applications, label: "Applications", icon: "📋" },
-  { to: ROUTES.settings, label: "Profile", icon: "👤" },
+const ITEMS: { to: string; label: string; icon: IconName }[] = [
+  { to: ROUTES.jobs, label: "Jobs", icon: "search" },
+  { to: ROUTES.applications, label: "Applications", icon: "clipboard" },
+  { to: ROUTES.settings, label: "Profile", icon: "user" },
 ];
 
 export function NavBar() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur sm:top-0 sm:bottom-auto sm:border-b sm:border-t-0">
-      <ul className="mx-auto flex max-w-3xl">
-        {ITEMS.map((item) => (
-          <li key={item.to} className="flex-1">
-            <NavLink
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs sm:flex-row sm:gap-2 sm:text-sm",
-                  isActive ? "text-primary" : "text-secondary hover:text-heading",
-                )
-              }
-            >
-              <span aria-hidden>{item.icon}</span>
-              {item.label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur sm:hidden">
+        <ul className="flex">
+          {ITEMS.map((item) => (
+            <li key={item.to} className="flex-1">
+              <NavLink
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
+                    isActive ? "text-primary" : "text-secondary",
+                  )
+                }
+              >
+                <Icon name={item.icon} size={22} />
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface px-4 py-8 sm:flex">
+        <span className="mb-10 px-3 text-lg font-semibold text-heading">Euresis</span>
+        <ul className="flex flex-col gap-1">
+          {ITEMS.map((item) => (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-secondary hover:bg-surface-raised hover:text-heading",
+                  )
+                }
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }
