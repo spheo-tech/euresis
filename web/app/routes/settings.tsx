@@ -10,7 +10,8 @@ import {
 import { PreferenceFields, ProfileFields } from "~/components/onboarding/ProfileFields";
 import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
 import { Button } from "~/components/ui/Button";
-import { AppShell } from "~/components/ui/Layout";
+import { ProfileHeader } from "~/components/settings/ProfileHeader";
+import { AppShell, Card } from "~/components/ui/Layout";
 import { NavBar } from "~/components/ui/NavBar";
 import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
 import { ROUTES } from "~/data/constants";
@@ -59,14 +60,14 @@ export default function Settings() {
   return (
     <>
       <AppShell className="max-w-3xl pb-32">
-        <header className="mb-6">
-          <h1 className="text-2xl font-semibold">{profile.fullName ?? "Your profile"}</h1>
-          <p className="mt-1 text-sm text-secondary">
-            {profile.email} · {formatExperience(profile.totalExperienceMonths)}
-          </p>
-        </header>
+        <ProfileHeader
+          name={profile.fullName}
+          email={profile.email}
+          experience={formatExperience(profile.totalExperienceMonths)}
+          skills={draft.skills.length}
+        />
 
-        <section className="mb-8 rounded-2xl border border-border bg-surface p-4">
+        <Card className="mb-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-medium text-heading">Prepare applications ahead of time</h2>
@@ -83,7 +84,7 @@ export default function Settings() {
               {profile.autoPrepareEnabled ? "On" : "Off"}
             </Button>
           </div>
-        </section>
+        </Card>
 
         <section className="mb-8">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
