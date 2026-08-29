@@ -1,4 +1,4 @@
-import type { IconName } from "~/components/ui/icon";
+import type { IconItem } from "~/types/ui";
 
 export const PREVIEW_JOBS = [
   {
@@ -21,7 +21,7 @@ export const PREVIEW_JOBS = [
   },
 ] as const;
 
-export const FEATURES: { title: string; body: string; icon: IconName }[] = [
+export const FEATURES: IconItem[] = [
   {
     title: "Always collecting",
     body: "Greenhouse, Lever, and company career pages are checked around the clock. New roles reach you without a search.",
@@ -69,7 +69,7 @@ export const HOW_IT_WORKS = [
   },
 ];
 
-export const AUTH_HIGHLIGHTS: { title: string; body: string; icon: IconName }[] = [
+export const AUTH_HIGHLIGHTS: IconItem[] = [
   {
     title: "One résumé, no forms",
     body: "Upload it once. Your skills, roles, and experience are read for you.",

@@ -2,21 +2,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { z } from "zod";
 import { useLogin } from "~/api/auth";
 import { AuthAside } from "~/components/ui/auth-aside";
 import { AuthShell } from "~/components/ui/auth-shell";
 import { Button } from "~/components/ui/button";
 import { InputField } from "~/components/ui/field";
 import { ROUTES } from "~/data/constants";
+import { loginSchema, type LoginValues } from "~/schemas/auth";
 import { useSubmitFeedback } from "~/hooks/use-submit-feedback";
-
-const schema = z.object({
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(1, "Enter your password"),
-});
-
-type FormValues = z.infer<typeof schema>;
 
 const NEXT_ROUTE: Record<string, string> = {
   pending: ROUTES.resume,
@@ -34,7 +27,7 @@ export default function Login() {
     "Could not sign you in. Try again.",
   );
 
-  const form = useForm<FormValues>({ resolver: zodResolver(schema) });
+  const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = form.handleSubmit(async (values) => {
     clear();

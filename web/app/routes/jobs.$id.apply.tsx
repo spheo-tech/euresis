@@ -14,7 +14,7 @@ import { ErrorScreen, LoadingScreen } from "~/components/ui/screens";
 import { useToast } from "~/components/ui/toast";
 import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
-import type { ApplicationAnswer } from "~/types/api";
+import type { ApplicationAnswer } from "~/types/applications";
 
 export default function ApplyToJob() {
   const { id = "" } = useParams();

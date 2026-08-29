@@ -53,3 +53,22 @@ export interface SubmitResponse {
   handoffUrl: string;
   answers: ApplicationAnswer[];
 }
+
+export type AnswerInput = Pick<ApplicationAnswer, "questionId" | "answer">;
+
+export interface SaveAnswersVariables {
+  id: string;
+  answers: AnswerInput[];
+}
+
+export interface SaveAnswersResponse {
+  answers: ApplicationAnswer[];
+}
+
+export interface ApplicationListResponse {
+  applications: ApplicationListItem[];
+}
+
+export interface PrepareApplicationResponse {
+  application: Application;
+}

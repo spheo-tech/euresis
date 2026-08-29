@@ -1,6 +1,7 @@
-import { Icon, type IconName } from "~/components/ui/icon";
+import { Icon } from "~/components/ui/icon";
 import { cn } from "~/lib/cn";
-import type { JobListItem } from "~/types/api";
+import type { JobListItem } from "~/types/jobs";
+import type { IconName } from "~/types/ui";
 
 interface Stat {
   label: string;

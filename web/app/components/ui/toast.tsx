@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
-
-type ToastTone = "success" | "error";
+import type { ToastTone } from "~/types/ui";
 
 interface Toast {
   id: number;

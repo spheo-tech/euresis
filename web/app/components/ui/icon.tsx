@@ -1,20 +1,5 @@
 import type { SVGProps } from "react";
-
-export type IconName =
-  | "search"
-  | "clipboard"
-  | "user"
-  | "upload"
-  | "check"
-  | "chevronLeft"
-  | "chevronRight"
-  | "sparkle"
-  | "logout"
-  | "file"
-  | "location"
-  | "wallet"
-  | "building"
-  | "bell";
+import type { IconName } from "~/types/ui";
 
 const PATHS: Record<IconName, string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4.2-4.2",

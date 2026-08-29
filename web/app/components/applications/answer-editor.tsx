@@ -1,6 +1,6 @@
 import { TextAreaField } from "~/components/ui/field";
 import { InputField } from "~/components/ui/field";
-import type { ApplicationAnswer } from "~/types/api";
+import type { ApplicationAnswer } from "~/types/applications";
 
 const SOURCE_LABELS: Record<ApplicationAnswer["source"], string | null> = {
   profile: null,

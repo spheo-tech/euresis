@@ -1,7 +1,7 @@
 import { InputField, SelectField } from "~/components/ui/field";
 import { SkillsField } from "~/components/ui/skills-field";
 import { LOCATION_OPTIONS } from "~/data/location-options";
-import type { ProfileFieldsProps } from "~/types/profile";
+import type { ProfileFieldsProps } from "~/types/ui";
 import {
   EXPERIENCE_SELECT,
   SALARY_SELECT,

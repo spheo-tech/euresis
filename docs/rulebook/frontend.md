@@ -93,6 +93,10 @@ Repeated code and repeated functionality are defects, not style preferences. Bot
 ## Application
 
 - **API calls:** only `createQuery` / `createMutation` from `react-query-kit`. Never raw `useQuery` / `useMutation` in components.
+- **Types and API calls never share a file.** An `api/` module holds `createQuery` / `createMutation` factories and nothing else — the request and response shapes it uses are declared in `app/types/` and imported. An `interface` declared beside a fetcher is a type that no second caller can find, so the next caller writes it again.
+- **Domain types are grouped by domain**, one file each (`types/profile.ts`, `types/jobs.ts`, `types/applications.ts`, `types/auth.ts`), and are composed from the source of truth with `Pick`, `Omit`, `Partial`, and `z.infer` rather than hand-written twice. A request type is derived from the entity it updates, never retyped alongside it.
+- **Component prop interfaces stay with their component.** A `*Props` shape has exactly one consumer, so co-locating it is correct — it is not an exception to the rule above. The moment a second file needs it, it moves to `app/types/`.
+- **Zod schemas live in `app/schemas/`**, never in `app/types/` and never inline in a route. A schema is runtime code that happens to produce a type; `types/` holds declarations that vanish at build time. Infer the type from the schema (`z.infer`) and import it from there rather than declaring the shape a second time.
 - **State:** prefer local state or URL params. Zustand only for true global state.
 - **Components:** small, focused, typed props. No business logic or API calls inside queries.
 - **File size cap:** no file exceeds **150 lines**. When a component grows past that, split it into smaller focused components, each in its own file — one file = one visual/behavioral responsibility (a panel, a list item, a control).
@@ -101,6 +105,7 @@ Repeated code and repeated functionality are defects, not style preferences. Bot
   - hooks → `app/hooks/`
   - constants/static data → `app/data/`
   - types → `app/types/`
+  - Zod schemas → `app/schemas/`
   - Never inline them in component files. Import them with the `~/*` alias (`~/data/...`, `~/hooks/...`, `~/types/...`), not deep relative paths.
 - **Animations:** use `framer-motion` for transitions/entrances. Keep each animation's config local to the component it animates.
 - **Error handling:** reusable `<LoadingScreen/>` / `<ErrorScreen/>`; always toast on mutation success/error.

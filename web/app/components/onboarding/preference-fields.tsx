@@ -1,4 +1,4 @@
-import type { ProfileFieldsProps } from "~/types/profile";
+import type { ProfileFieldsProps } from "~/types/ui";
 import { SelectField } from "~/components/ui/field";
 import { MultiSelectField } from "~/components/ui/multi-select-field";
 import { MAX_PREFERENCES } from "~/data/experience-options";

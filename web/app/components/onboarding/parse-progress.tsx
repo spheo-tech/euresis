@@ -1,5 +1,5 @@
 import { cn } from "~/lib/cn";
-import type { ProfileStage } from "~/types/api";
+import type { ProfileStage } from "~/types/profile";
 
 const STEPS: Array<{ stage: ProfileStage; label: string }> = [
   { stage: "pending", label: "Uploaded" },

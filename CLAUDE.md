@@ -59,8 +59,15 @@ often broken:
 - **Forms** are React Hook Form + Zod. No per-field `useState`.
 - **Toast on every mutation** success and error.
 - **Non-component files** live in app-level folders — hooks in `app/hooks/`,
-  constants in `app/data/`, types in `app/types/` — and are imported with the
-  `~/*` alias, never a relative path.
+  constants in `app/data/`, types in `app/types/`, Zod schemas in
+  `app/schemas/` — and are imported with the `~/*` alias, never a relative path.
+- **Types never share a file with API calls.** An `api/` module holds query and
+  mutation factories only; its request and response shapes are declared in
+  `app/types/` (grouped by domain) and composed with `Pick`/`Omit`/`Partial`/
+  `z.infer` rather than hand-written twice. A `*Props` interface is the one type
+  that stays with its component, because it has exactly one consumer.
+- **Schemas are not types.** A Zod schema is runtime code and belongs in
+  `app/schemas/`; infer its type with `z.infer` instead of restating the shape.
 - **Shared primitives** live in `components/ui/`; feature components in
   `components/<feature>/`.
 

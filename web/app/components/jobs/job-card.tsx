@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { Icon } from "~/components/ui/icon";
 import { ROUTES } from "~/data/constants";
 import { formatRelativeDate, formatSalary } from "~/lib/format";
-import type { JobListItem } from "~/types/api";
+import type { JobListItem } from "~/types/jobs";
 import { ScoreBadge } from "~/components/jobs/score-badge";
 
 export function JobCard({ job }: { job: JobListItem }) {

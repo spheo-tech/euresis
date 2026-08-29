@@ -2,9 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect } from "react";
 import { useForm, type FieldPath, type PathValue } from "react-hook-form";
 import { isFresher, nearestExperienceMonths, nearestSalary, parseAmount } from "~/lib/ranges";
-import type { Profile } from "~/types/api";
-import type { ProfileDraft } from "~/types/profile";
-import { profileDraftSchema } from "~/types/profile-schema";
+import type { Profile } from "~/types/profile";
+import type { ProfileDraft } from "~/schemas/profile";
+import { profileDraftSchema } from "~/schemas/profile";
 
 export const EMPTY_DRAFT: ProfileDraft = {
   fullName: "",

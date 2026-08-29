@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useUploadResume } from "~/api/auth";
+import { useUploadResume } from "~/api/profile";
 import { ResumeDropzone } from "~/components/onboarding/resume-dropzone";
 import { AuthAside } from "~/components/ui/auth-aside";
 import { AuthShell } from "~/components/ui/auth-shell";

@@ -1,40 +1,40 @@
 import { createMutation, createQuery } from "react-query-kit";
 import { request } from "~/lib/api-client";
 import type {
-  Application,
   ApplicationDetailResponse,
-  ApplicationListItem,
+  ApplicationListResponse,
+  PrepareApplicationResponse,
+  SaveAnswersResponse,
+  SaveAnswersVariables,
   SubmitResponse,
-} from "~/types/api";
+} from "~/types/applications";
 
-export const useApplications = createQuery<
-  { applications: ApplicationListItem[] },
-  { status?: string } | void
->({
+export const useApplications = createQuery<ApplicationListResponse, { status?: string } | void>({
   queryKey: ["applications"],
   fetcher: (variables, { signal }) => {
     const status = variables && "status" in variables ? variables.status : undefined;
     const query = status ? `?status=${encodeURIComponent(status)}` : "";
-    return request<{ applications: ApplicationListItem[] }>(`/applications${query}`, { signal });
+    return request<ApplicationListResponse>(`/applications${query}`, { signal });
   },
 });
 
 export const useApplication = createQuery<ApplicationDetailResponse, { id: string }>({
   queryKey: ["applications", "detail"],
-  fetcher: ({ id }, { signal }) => request<ApplicationDetailResponse>(`/applications/${id}`, { signal }),
+  fetcher: ({ id }, { signal }) =>
+    request<ApplicationDetailResponse>(`/applications/${id}`, { signal }),
 });
 
-export const usePrepareApplication = createMutation<{ application: Application }, { jobId: string }>({
-  mutationFn: ({ jobId }) =>
-    request<{ application: Application }>(`/applications/prepare/${jobId}`, { method: "POST" }),
-});
-
-export const useSaveAnswers = createMutation<
-  { answers: Application["answers"] },
-  { id: string; answers: Array<{ questionId: string; answer: string }> }
+export const usePrepareApplication = createMutation<
+  PrepareApplicationResponse,
+  { jobId: string }
 >({
+  mutationFn: ({ jobId }) =>
+    request<PrepareApplicationResponse>(`/applications/prepare/${jobId}`, { method: "POST" }),
+});
+
+export const useSaveAnswers = createMutation<SaveAnswersResponse, SaveAnswersVariables>({
   mutationFn: ({ id, answers }) =>
-    request<{ answers: Application["answers"] }>(`/applications/${id}/answers`, {
+    request<SaveAnswersResponse>(`/applications/${id}/answers`, {
       method: "PATCH",
       body: { answers },
     }),

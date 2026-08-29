@@ -3,7 +3,7 @@ import { useConfirmProfile, useUpdateProfile } from "~/api/profile";
 import { useToast } from "~/components/ui/toast";
 import { ROUTES } from "~/data/constants";
 import { draftToUpdate } from "~/hooks/use-profile-form";
-import type { ProfileDraft } from "~/types/profile";
+import type { ProfileDraft } from "~/schemas/profile";
 
 export function useConfirmProfileFlow() {
   const navigate = useNavigate();

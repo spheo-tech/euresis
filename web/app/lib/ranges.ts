@@ -1,9 +1,5 @@
-import { EXPERIENCE_OPTIONS, FRESHER_MONTHS, SALARY_OPTIONS, type RangeOption } from "~/data/experience-options";
-
-export interface SelectOption {
-  label: string;
-  value: string;
-}
+import { EXPERIENCE_OPTIONS, FRESHER_MONTHS, SALARY_OPTIONS } from "~/data/experience-options";
+import type { RangeOption, SelectOption } from "~/types/ui";
 
 export function toSelectOptions(options: readonly RangeOption[]): SelectOption[] {
   return options.map((option) => ({ label: option.label, value: String(option.value) }));

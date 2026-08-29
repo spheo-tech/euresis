@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { z } from "zod";
 import { useRegister } from "~/api/auth";
 import { AuthAside } from "~/components/ui/auth-aside";
 import { AuthShell } from "~/components/ui/auth-shell";
@@ -10,15 +9,8 @@ import { Button } from "~/components/ui/button";
 import { InputField } from "~/components/ui/field";
 import { Steps } from "~/components/ui/layout";
 import { MIN_PASSWORD_LENGTH, ONBOARDING_STEPS, ROUTES } from "~/data/constants";
+import { registerSchema, type RegisterValues } from "~/schemas/auth";
 import { useSubmitFeedback } from "~/hooks/use-submit-feedback";
-
-const schema = z.object({
-  fullName: z.string().trim().min(1, "Enter your name"),
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(MIN_PASSWORD_LENGTH, `At least ${MIN_PASSWORD_LENGTH} characters`),
-});
-
-type FormValues = z.infer<typeof schema>;
 
 export default function Register() {
   const navigate = useNavigate();
@@ -27,7 +19,7 @@ export default function Register() {
   );
 
   const register = useRegister();
-  const form = useForm<FormValues>({ resolver: zodResolver(schema) });
+  const form = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
 
   const onSubmit = form.handleSubmit(async (values) => {
     clear();

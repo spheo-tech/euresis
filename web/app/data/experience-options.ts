@@ -1,7 +1,4 @@
-export interface RangeOption {
-  label: string;
-  value: number;
-}
+import type { RangeOption } from "~/types/ui";
 
 export const FRESHER_MONTHS = 0;
 

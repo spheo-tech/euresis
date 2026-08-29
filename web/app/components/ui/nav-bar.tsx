@@ -1,9 +1,10 @@
 import { NavLink } from "react-router";
 import { cn } from "~/lib/cn";
 import { ROUTES } from "~/data/constants";
-import { Icon, type IconName } from "~/components/ui/icon";
+import { Icon } from "~/components/ui/icon";
+import type { NavItem } from "~/types/ui";
 
-const ITEMS: { to: string; label: string; icon: IconName }[] = [
+const ITEMS: NavItem[] = [
   { to: ROUTES.jobs, label: "Jobs", icon: "search" },
   { to: ROUTES.applications, label: "Applications", icon: "clipboard" },
   { to: ROUTES.settings, label: "Profile", icon: "user" },
