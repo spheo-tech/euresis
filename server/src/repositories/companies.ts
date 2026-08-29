@@ -1,6 +1,6 @@
-import { execute, nowIso, queryOne, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-import { normalizeCompanyName } from "../domain/normalize";
+import { execute, nowIso, queryOne, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import { normalizeCompanyName } from "@/domain/normalize";
 
 export async function upsertCompany(db: Db, name: string): Promise<string> {
   const normalized = normalizeCompanyName(name);

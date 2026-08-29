@@ -1,6 +1,6 @@
-import { greenhouseCollector } from "./greenhouse";
-import { leverCollector } from "./lever";
-import type { JobCollector } from "./types";
+import { greenhouseCollector } from "@/collectors/greenhouse";
+import { leverCollector } from "@/collectors/lever";
+import type { JobCollector } from "@/types/collector";
 
 const COLLECTORS: Record<string, JobCollector> = {
   greenhouse: greenhouseCollector,
@@ -10,5 +10,3 @@ const COLLECTORS: Record<string, JobCollector> = {
 export function getCollector(kind: string): JobCollector | null {
   return COLLECTORS[kind] ?? null;
 }
-
-export type { CollectContext, CollectResult, JobCollector } from "./types";

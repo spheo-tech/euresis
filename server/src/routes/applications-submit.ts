@@ -1,16 +1,16 @@
 import type { Hono } from "hono";
-import { createDb } from "../db/client";
-import type { AppBindings } from "../lib/env";
-import { conflict, forbidden, notFound, validationError } from "../lib/errors";
-import { currentUserId } from "../lib/middleware";
-import { getSubmitter } from "../domain/submitters";
+import { createDb } from "@/db/client";
+import type { AppBindings } from "@/lib/env";
+import { conflict, forbidden, notFound, validationError } from "@/lib/errors";
+import { currentUserId } from "@/lib/middleware";
+import { getSubmitter } from "@/domain/submitters";
 import {
   findApplicationById,
   markFailed,
   markSubmitted,
   recordEvent,
-} from "../repositories/applications";
-import { findJob } from "../repositories/jobs";
+} from "@/repositories/applications";
+import { findJob } from "@/repositories/jobs";
 
 export function registerSubmitRoute(applicationRoutes: Hono<AppBindings>) {
   applicationRoutes.post("/:id/submit", async (c) => {
@@ -42,8 +42,8 @@ export function registerSubmitRoute(applicationRoutes: Hono<AppBindings>) {
       const result = await submitter.submit({
         applicationId: application.id,
         jobTitle: job.title,
-        companyName: job.company_name,
-        applyUrl: job.apply_url,
+        companyName: job.companyName,
+        applyUrl: job.applyUrl,
         answers: application.answers,
       });
   
@@ -51,7 +51,7 @@ export function registerSubmitRoute(applicationRoutes: Hono<AppBindings>) {
   
       return c.json({
         outcome: result.outcome,
-        handoffUrl: result.handoffUrl ?? job.apply_url,
+        handoffUrl: result.handoffUrl ?? job.applyUrl,
         answers: application.answers,
       });
     } catch (error) {

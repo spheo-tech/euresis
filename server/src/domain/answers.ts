@@ -1,23 +1,8 @@
-import type { ApplicationAnswer } from "../lib/validation";
-
-export interface ApplicationQuestion {
-  id: string;
-  label: string;
-  type: "short_text" | "long_text" | "boolean" | "choice" | "file";
-  required: boolean;
-  choices?: string[];
-}
-
-export interface AnswerProfile {
-  fullName: string | null;
-  email: string;
-  phone: string | null;
-  location: string | null;
-  totalExperienceMonths: number;
-  links: Array<{ label: string; url: string }>;
-  skills: string[];
-  headline: string | null;
-}
+import type {
+  AnswerProfile,
+  ApplicationAnswer,
+  ApplicationQuestion,
+} from "@/types/application";
 
 const PATTERNS: ReadonlyArray<readonly [RegExp, (p: AnswerProfile) => string | null]> = [
   [/\b(first name|given name)\b/i, (p) => p.fullName?.split(" ")[0] ?? null],

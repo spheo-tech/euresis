@@ -1,14 +1,14 @@
-import { createDb } from "../db/client";
-import type { Env } from "../lib/env";
-import { isRetryable } from "../lib/errors";
-import { TASK, type QueueTask } from "../lib/tasks";
-import { markDone, markFailed, markRunning } from "../repositories/tasks";
-import { runCollector } from "./collect";
-import { dispatch } from "./dispatcher";
-import { prepareApplication } from "./prepare";
-import { extractResume } from "./resume";
-import { scoreAllJobsForUser, scoreJobForAllUsers } from "./score";
-import { structureProfile } from "./structure";
+import { createDb } from "@/db/client";
+import type { Env } from "@/lib/env";
+import { isRetryable } from "@/lib/errors";
+import { TASK, type QueueTask } from "@/lib/tasks";
+import { markDone, markFailed, markRunning } from "@/repositories/tasks";
+import { runCollector } from "@/workers/collect";
+import { dispatch } from "@/workers/dispatcher";
+import { prepareApplication } from "@/services/application-preparation";
+import { extractResume } from "@/workers/resume";
+import { scoreAllJobsForUser, scoreJobForAllUsers } from "@/workers/score";
+import { structureProfile } from "@/workers/structure";
 
 export async function handleTask(env: Env, task: QueueTask): Promise<void> {
   const db = createDb(env);

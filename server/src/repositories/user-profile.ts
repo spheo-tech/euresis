@@ -1,5 +1,5 @@
-import { execute, nowIso, queryAll, type Db } from "../db/client";
-import type { Link } from "./users";
+import { execute, nowIso, queryAll, type Db } from "@/db/client";
+import type { Link } from "@/types/user";
 
 export interface ProfileFields {
   fullName?: string | null;

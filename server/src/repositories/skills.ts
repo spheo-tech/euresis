@@ -1,6 +1,6 @@
-import { nowIso, queryAll, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-import { canonicalSkill } from "../domain/skills";
+import { nowIso, queryAll, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import { canonicalSkill } from "@/domain/skills";
 
 export async function resolveSkillIds(db: Db, names: string[]): Promise<Map<string, string>> {
   const canonical = [...new Set(names.map(canonicalSkill).filter(Boolean))];

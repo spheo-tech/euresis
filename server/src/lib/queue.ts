@@ -1,7 +1,7 @@
-import type { Db } from "../db/client";
-import type { Env } from "./env";
-import { recordQueued } from "../repositories/tasks";
-import type { QueueTask } from "./tasks";
+import type { Db } from "@/db/client";
+import type { Env } from "@/lib/env";
+import { recordQueued } from "@/repositories/tasks";
+import type { QueueTask } from "@/lib/tasks";
 
 export async function enqueue(db: Db, env: Env, task: QueueTask): Promise<void> {
   await recordQueued(db, task);

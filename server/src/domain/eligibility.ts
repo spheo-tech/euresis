@@ -1,15 +1,4 @@
-export interface EligibilityInput {
-  profileStatus: string;
-  hasResume: boolean;
-  score: number | null;
-  threshold: number;
-  jobIsOpen: boolean;
-  alreadyApplied: boolean;
-}
-
-export type EligibilityResult =
-  | { eligible: true }
-  | { eligible: false; reason: string };
+import type { EligibilityInput, EligibilityResult } from "@/types/submission";
 
 export function checkEligibility(input: EligibilityInput): EligibilityResult {
   if (input.profileStatus !== "confirmed") {

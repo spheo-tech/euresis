@@ -1,4 +1,4 @@
-import { normalizeLocation, normalizeTitle } from "./normalize";
+import { normalizeLocation, normalizeTitle } from "@/domain/normalize";
 
 export const NEAR_DUPLICATE_THRESHOLD = 0.93;
 

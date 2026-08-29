@@ -1,5 +1,5 @@
-import { execute, nowIso, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
+import { execute, nowIso, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
 
 export async function markIneligible(db: Db, id: string, reason: string): Promise<void> {
   await execute(

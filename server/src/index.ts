@@ -1,16 +1,16 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { createDb } from "./db/client";
-import type { AppBindings, Env } from "./lib/env";
-import { AppError, toPublicError } from "./lib/errors";
-import type { QueueTask } from "./lib/tasks";
-import { applicationRoutes } from "./routes/applications";
-import { authRoutes } from "./routes/auth";
-import { jobRoutes } from "./routes/jobs";
-import { profileRoutes } from "./routes/profile";
-import { sourceRoutes } from "./routes/sources";
-import { consume } from "./workers/consumer";
-import { dispatch } from "./workers/dispatcher";
+import { createDb } from "@/db/client";
+import type { AppBindings, Env } from "@/lib/env";
+import { AppError, toPublicError } from "@/lib/errors";
+import type { QueueTask } from "@/lib/tasks";
+import { applicationRoutes } from "@/routes/applications";
+import { authRoutes } from "@/routes/auth";
+import { jobRoutes } from "@/routes/jobs";
+import { profileRoutes } from "@/routes/profile";
+import { sourceRoutes } from "@/routes/sources";
+import { consume } from "@/workers/consumer";
+import { dispatch } from "@/workers/dispatcher";
 
 const app = new Hono<AppBindings>();
 

@@ -1,29 +1,7 @@
-import { execute, nowIso, queryOne, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-
-export interface ResumeRow {
-  id: string;
-  user_id: string;
-  r2_key: string;
-  filename: string;
-  mime_type: string;
-  size_bytes: number;
-  extracted_text: string | null;
-  page_cursor: number;
-  parse_status: string;
-  parse_error: string | null;
-  attempts: number;
-  is_active: number;
-  uploaded_at: string;
-}
-
-export interface CreateResumeInput {
-  userId: string;
-  r2Key: string;
-  filename: string;
-  mimeType: string;
-  sizeBytes: number;
-}
+import { execute, nowIso, queryOne, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import { toResume, type ResumeRow } from "@/repositories/resume-rows";
+import type { CreateResumeInput, Resume } from "@/types/resume";
 
 export async function createResume(db: Db, input: CreateResumeInput): Promise<string> {
   const id = randomId();
@@ -57,16 +35,18 @@ export async function createResume(db: Db, input: CreateResumeInput): Promise<st
   return id;
 }
 
-export async function findResume(db: Db, id: string): Promise<ResumeRow | null> {
-  return queryOne<ResumeRow>(db, "SELECT * FROM resumes WHERE id = ?", [id]);
+export async function findResume(db: Db, id: string): Promise<Resume | null> {
+  const row = await queryOne<ResumeRow>(db, "SELECT * FROM resumes WHERE id = ?", [id]);
+  return row ? toResume(row) : null;
 }
 
-export async function findActiveResume(db: Db, userId: string): Promise<ResumeRow | null> {
-  return queryOne<ResumeRow>(
+export async function findActiveResume(db: Db, userId: string): Promise<Resume | null> {
+  const row = await queryOne<ResumeRow>(
     db,
     "SELECT * FROM resumes WHERE user_id = ? AND is_active = 1 ORDER BY uploaded_at DESC LIMIT 1",
     [userId],
   );
+  return row ? toResume(row) : null;
 }
 
 export async function setParseStatus(

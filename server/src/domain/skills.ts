@@ -1,4 +1,4 @@
-import { normalizeText } from "./normalize";
+import { normalizeText } from "@/domain/normalize";
 
 const ALIASES: Record<string, string> = {
   js: "javascript",

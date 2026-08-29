@@ -1,5 +1,5 @@
 import { createClient, type Client, type InArgs } from "@libsql/client/web";
-import type { Env } from "../lib/env";
+import type { Env } from "@/lib/env";
 
 export type Db = Client;
 

@@ -1,52 +1,9 @@
-import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-import type { ApplicationAnswer } from "../lib/validation";
-import type { ApplicationQuestion } from "../domain/answers";
+import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import { toApplication, type ApplicationRow } from "@/repositories/application-rows";
+import type { ApplicationAnswer } from "@/types/application";
+import type { Application, ApplicationQuestion } from "@/types/application";
 
-export interface ApplicationRow {
-  id: string;
-  user_id: string;
-  job_id: string;
-  status: string;
-  submitter: string;
-  resume_id: string | null;
-  answers: string;
-  requirements: string;
-  ineligible_reason: string | null;
-  prepared_at: string | null;
-  submitted_at: string | null;
-  created_at: string;
-}
-
-export interface Application {
-  id: string;
-  userId: string;
-  jobId: string;
-  status: string;
-  submitter: string;
-  resumeId: string | null;
-  answers: ApplicationAnswer[];
-  requirements: ApplicationQuestion[];
-  ineligibleReason: string | null;
-  preparedAt: string | null;
-  submittedAt: string | null;
-}
-
-export function toApplication(row: ApplicationRow): Application {
-  return {
-    id: row.id,
-    userId: row.user_id,
-    jobId: row.job_id,
-    status: row.status,
-    submitter: row.submitter,
-    resumeId: row.resume_id,
-    answers: parseJsonColumn<ApplicationAnswer[]>(row.answers, []),
-    requirements: parseJsonColumn<ApplicationQuestion[]>(row.requirements, []),
-    ineligibleReason: row.ineligible_reason,
-    preparedAt: row.prepared_at,
-    submittedAt: row.submitted_at,
-  };
-}
 
 export async function findApplication(
   db: Db,
@@ -116,5 +73,5 @@ export async function updateAnswers(
   );
 }
 
-export * from "./application-queries";
-export * from "./application-status";
+export * from "@/repositories/application-queries";
+export * from "@/repositories/application-status";

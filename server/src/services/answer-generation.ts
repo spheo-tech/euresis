@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { Db } from "../db/client";
-import { generateStructured } from "../lib/ai";
-import type { Env } from "../lib/env";
-import { AppError } from "../lib/errors";
-import type { ApplicationAnswer } from "../lib/validation";
-import type { AnswerProfile, ApplicationQuestion } from "../domain/answers";
+import type { Db } from "@/db/client";
+import { generateStructured } from "@/lib/ai";
+import type { Env } from "@/lib/env";
+import { AppError } from "@/lib/errors";
+import type { ApplicationAnswer } from "@/types/application";
+import type { AnswerProfile, ApplicationQuestion } from "@/types/application";
 
 const BASE_QUESTIONS: ApplicationQuestion[] = [
   { id: "full_name", label: "Full name", type: "short_text", required: true },

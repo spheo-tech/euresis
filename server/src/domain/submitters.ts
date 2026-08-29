@@ -1,23 +1,8 @@
-import type { ApplicationAnswer } from "../lib/validation";
-
-export interface SubmissionRequest {
-  applicationId: string;
-  jobTitle: string;
-  companyName: string;
-  applyUrl: string;
-  answers: ApplicationAnswer[];
-}
-
-export interface SubmissionResult {
-  outcome: "submitted" | "handoff";
-  handoffUrl?: string;
-  detail: Record<string, unknown>;
-}
-
-export interface Submitter {
-  readonly kind: "handoff" | "api";
-  submit(request: SubmissionRequest): Promise<SubmissionResult>;
-}
+import type {
+  SubmissionRequest,
+  SubmissionResult,
+  Submitter,
+} from "@/types/submission";
 
 export const handoffSubmitter: Submitter = {
   kind: "handoff",

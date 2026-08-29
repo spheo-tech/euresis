@@ -1,47 +1,6 @@
-import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-
-export interface JobRow {
-  id: string;
-  company_id: string;
-  company_name: string;
-  title: string;
-  normalized_title: string;
-  location: string | null;
-  normalized_location: string | null;
-  is_remote: number;
-  employment_type: string | null;
-  seniority: string | null;
-  min_experience_months: number | null;
-  salary_min: number | null;
-  salary_max: number | null;
-  salary_currency: string | null;
-  description: string | null;
-  apply_url: string;
-  embedding: string | null;
-  posted_at: string | null;
-  is_open: number;
-}
-
-export interface NormalizedJob {
-  externalId: string;
-  companyName: string;
-  title: string;
-  normalizedTitle: string;
-  location: string | null;
-  normalizedLocation: string;
-  isRemote: boolean;
-  employmentType: string;
-  seniority: string | null;
-  minExperienceMonths: number | null;
-  salaryMin: number | null;
-  salaryMax: number | null;
-  salaryCurrency: string | null;
-  description: string;
-  applyUrl: string;
-  postedAt: string | null;
-  skills: string[];
-}
+import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import type { JobRow } from "@/repositories/job-rows";
 
 export async function findByDedupKey(db: Db, dedupKey: string): Promise<{ id: string } | null> {
   return queryOne<{ id: string }>(db, "SELECT id FROM jobs WHERE dedup_key = ?", [dedupKey]);
@@ -105,6 +64,7 @@ export function jobEmbedding(row: { embedding: string | null }): number[] | null
   return parsed.length > 0 ? parsed : null;
 }
 
-export * from "./job-queries";
-export * from "./job-insert";
-export * from "./companies";
+export type { JobRow } from "@/repositories/job-rows";
+export * from "@/repositories/job-queries";
+export * from "@/repositories/job-insert";
+export * from "@/repositories/companies";

@@ -1,12 +1,12 @@
-import type { Db } from "../db/client";
-import type { Env } from "../lib/env";
-import { enqueueMany } from "../lib/queue";
-import { TASK, type QueueTask } from "../lib/tasks";
-import { scoreJob as computeScore, type ScoringJob, type ScoringProfile } from "../domain/scoring";
-import { findJob, listOpenJobIds, saveScore } from "../repositories/jobs";
-import { listJobSkills, listUserSkills } from "../repositories/skills";
-import { findById, listConfirmedUserIds } from "../repositories/users";
-import { findApplication } from "../repositories/applications";
+import type { Db } from "@/db/client";
+import type { Env } from "@/lib/env";
+import { enqueueMany } from "@/lib/queue";
+import { TASK, type QueueTask } from "@/lib/tasks";
+import { scoreJob as computeScore, type ScoringJob, type ScoringProfile } from "@/domain/scoring";
+import { findJob, listOpenJobIds, saveScore } from "@/repositories/jobs";
+import { listJobSkills, listUserSkills } from "@/repositories/skills";
+import { findById, listConfirmedUserIds } from "@/repositories/users";
+import { findApplication } from "@/repositories/applications";
 
 const JOBS_PER_USER_PASS = 60;
 
@@ -30,16 +30,16 @@ async function loadJob(db: Db, jobId: string): Promise<ScoringJob | null> {
 
   return {
     title: row.title,
-    normalizedTitle: row.normalized_title,
+    normalizedTitle: row.normalizedTitle,
     skills: await listJobSkills(db, jobId),
     location: row.location,
-    normalizedLocation: row.normalized_location,
-    isRemote: row.is_remote === 1,
-    employmentType: row.employment_type,
+    normalizedLocation: row.normalizedLocation,
+    isRemote: row.isRemote,
+    employmentType: row.employmentType,
     seniority: row.seniority,
-    minExperienceMonths: row.min_experience_months,
-    salaryMin: row.salary_min,
-    salaryMax: row.salary_max,
+    minExperienceMonths: row.minExperienceMonths,
+    salaryMin: row.salaryMin,
+    salaryMax: row.salaryMax,
   };
 }
 

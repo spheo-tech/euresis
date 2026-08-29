@@ -1,5 +1,5 @@
-import { normalizeText } from "./normalize";
-import type { ScoreComponent, ScoringJob, ScoringProfile } from "./scoring-types";
+import { normalizeText } from "@/domain/normalize";
+import type { ScoreComponent, ScoringJob, ScoringProfile } from "@/types/scoring";
 
 export const WEIGHTS = {
   skills: 50,

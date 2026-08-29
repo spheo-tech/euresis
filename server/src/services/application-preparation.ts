@@ -1,19 +1,20 @@
-import type { Db } from "../db/client";
-import type { Env } from "../lib/env";
-import { deriveRequirements, generateOpenAnswers } from "./prepare-answers";
-import { buildDeterministicAnswers, needsGeneration, type AnswerProfile } from "../domain/answers";
-import { checkEligibility } from "../domain/eligibility";
+import type { Db } from "@/db/client";
+import type { Env } from "@/lib/env";
+import { deriveRequirements, generateOpenAnswers } from "@/services/answer-generation";
+import { buildDeterministicAnswers, needsGeneration } from "@/domain/answers";
+import type { AnswerProfile } from "@/types/application";
+import { checkEligibility } from "@/domain/eligibility";
 import {
   createApplication,
   findApplication,
   markIneligible,
   recordEvent,
   savePreparation,
-} from "../repositories/applications";
-import { findJob, getScore } from "../repositories/jobs";
-import { findActiveResume } from "../repositories/resumes";
-import { listUserSkills } from "../repositories/skills";
-import { findById } from "../repositories/users";
+} from "@/repositories/applications";
+import { findJob, getScore } from "@/repositories/jobs";
+import { findActiveResume } from "@/repositories/resumes";
+import { listUserSkills } from "@/repositories/skills";
+import { findById } from "@/repositories/users";
 
 export async function prepareApplication(
   db: Db,
@@ -46,7 +47,7 @@ export async function prepareApplication(
     hasResume: resume !== null,
     score: score?.score ?? null,
     threshold: user.autoPrepareThreshold,
-    jobIsOpen: job.is_open === 1,
+    jobIsOpen: job.isOpen,
     alreadyApplied: existing?.status === "submitted",
   });
 
@@ -75,7 +76,7 @@ export async function prepareApplication(
   const skills = await listUserSkills(db, userId);
   const generated = await generateOpenAnswers(db, env, openQuestions, {
     jobTitle: job.title,
-    companyName: job.company_name,
+    companyName: job.companyName,
     description: job.description ?? "",
     profile,
     skills,

@@ -1,6 +1,6 @@
-import { execute, nowIso, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
-import type { NormalizedJob } from "./jobs";
+import { execute, nowIso, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import type { NormalizedJob } from "@/types/job";
 
 export interface InsertJobInput extends NormalizedJob {
   companyId: string;

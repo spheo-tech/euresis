@@ -1,60 +1,30 @@
-import { queryAll, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
+import { queryAll, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import {
+  toEducation,
+  toExperience,
+  type EducationRow,
+  type ExperienceRow,
+} from "@/repositories/profile-rows";
+import type { EducationInput, ExperienceInput } from "@/schemas/profile";
+import type { Education, Experience } from "@/types/user";
 
-export interface ExperienceRow {
-  id: string;
-  organisation: string;
-  title: string;
-  location: string | null;
-  started_on: string | null;
-  ended_on: string | null;
-  is_current: number;
-  summary: string | null;
-  source: string;
-}
-
-export interface EducationRow {
-  id: string;
-  institution: string;
-  qualification: string | null;
-  field_of_study: string | null;
-  started_on: string | null;
-  ended_on: string | null;
-  source: string;
-}
-
-export interface ExperienceInput {
-  organisation: string;
-  title: string;
-  location?: string | null;
-  startedOn?: string | null;
-  endedOn?: string | null;
-  isCurrent?: boolean;
-  summary?: string | null;
-}
-
-export interface EducationInput {
-  institution: string;
-  qualification?: string | null;
-  fieldOfStudy?: string | null;
-  startedOn?: string | null;
-  endedOn?: string | null;
-}
-
-export async function listExperiences(db: Db, userId: string): Promise<ExperienceRow[]> {
-  return queryAll<ExperienceRow>(
+export async function listExperiences(db: Db, userId: string): Promise<Experience[]> {
+  const rows = await queryAll<ExperienceRow>(
     db,
     "SELECT * FROM user_experiences WHERE user_id = ? ORDER BY sort_order, started_on DESC",
     [userId],
   );
+  return rows.map(toExperience);
 }
 
-export async function listEducations(db: Db, userId: string): Promise<EducationRow[]> {
-  return queryAll<EducationRow>(
+export async function listEducations(db: Db, userId: string): Promise<Education[]> {
+  const rows = await queryAll<EducationRow>(
     db,
     "SELECT * FROM user_educations WHERE user_id = ? ORDER BY sort_order, started_on DESC",
     [userId],
   );
+  return rows.map(toEducation);
 }
 
 export async function replaceExperiences(

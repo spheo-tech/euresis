@@ -1,10 +1,10 @@
 import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
-import { createDb } from "../db/client";
-import { execute, nowIso, queryOne } from "../db/client";
-import type { AppBindings } from "./env";
-import { rateLimited, unauthorized } from "./errors";
-import { findValidSession } from "../repositories/sessions";
+import { createDb } from "@/db/client";
+import { execute, nowIso, queryOne } from "@/db/client";
+import type { AppBindings } from "@/lib/env";
+import { rateLimited, unauthorized } from "@/lib/errors";
+import { findValidSession } from "@/repositories/sessions";
 
 export const SESSION_COOKIE = "euresis_session";
 

@@ -1,6 +1,6 @@
-import { normalizeText } from "./normalize";
-import { WEIGHTS } from "./scoring-fit";
-import type { ScoreComponent, ScoringJob, ScoringProfile } from "./scoring-types";
+import { normalizeText } from "@/domain/normalize";
+import { WEIGHTS } from "@/domain/scoring-fit";
+import type { ScoreComponent, ScoringJob, ScoringProfile } from "@/types/scoring";
 
 const SENIORITY_MONTHS: Record<string, number> = {
   intern: 0,

@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createDb } from "../db/client";
-import type { AppBindings } from "../lib/env";
-import { validationError } from "../lib/errors";
-import { requireAuth } from "../lib/middleware";
-import { enqueue } from "../lib/queue";
-import { TASK } from "../lib/tasks";
-import { addSource, listDueSources } from "../repositories/sources";
+import { createDb } from "@/db/client";
+import type { AppBindings } from "@/lib/env";
+import { validationError } from "@/lib/errors";
+import { requireAuth } from "@/lib/middleware";
+import { enqueue } from "@/lib/queue";
+import { TASK } from "@/lib/tasks";
+import { addSource, listDueSources } from "@/repositories/sources";
 
 const addSourceSchema = z.object({
   kind: z.enum(["greenhouse", "lever"]),
@@ -41,8 +41,8 @@ sourceRoutes.get("/due", async (c) => {
       id: source.id,
       kind: source.kind,
       label: source.label,
-      nextRunAt: source.next_run_at,
-      lastError: source.last_error,
+      nextRunAt: source.nextRunAt,
+      lastError: source.lastError,
     })),
   });
 });

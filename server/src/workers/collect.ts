@@ -1,11 +1,11 @@
-import { getCollector } from "../collectors";
-import type { Db } from "../db/client";
-import { cosineSimilarity, embed } from "../lib/ai";
-import type { Env } from "../lib/env";
-import { SubrequestBudget } from "../lib/http";
-import { enqueueMany } from "../lib/queue";
-import { TASK, type QueueTask } from "../lib/tasks";
-import { dedupKey, dedupText, isNearDuplicate } from "../domain/dedup";
+import { getCollector } from "@/collectors";
+import type { Db } from "@/db/client";
+import { cosineSimilarity, embed } from "@/lib/ai";
+import type { Env } from "@/lib/env";
+import { SubrequestBudget } from "@/lib/http";
+import { enqueueMany } from "@/lib/queue";
+import { TASK, type QueueTask } from "@/lib/tasks";
+import { dedupKey, dedupText, isNearDuplicate } from "@/domain/dedup";
 import {
   findByDedupKey,
   findCandidatesForNearDuplicate,
@@ -15,10 +15,10 @@ import {
   linkSource,
   touchJob,
   upsertCompany,
-  type NormalizedJob,
-} from "../repositories/jobs";
-import { setJobSkills } from "../repositories/skills";
-import { findSource, markRunStarted, scheduleNextRun } from "../repositories/sources";
+} from "@/repositories/jobs";
+import type { NormalizedJob } from "@/types/job";
+import { setJobSkills } from "@/repositories/skills";
+import { findSource, markRunStarted, scheduleNextRun } from "@/repositories/sources";
 
 const MAX_JOBS_PER_INVOCATION = 25;
 
@@ -82,7 +82,7 @@ export async function runCollector(
   cursor: string | null,
 ): Promise<void> {
   const source = await findSource(db, sourceId);
-  if (!source || source.is_enabled !== 1) return;
+  if (!source || !source.isEnabled) return;
 
   const collector = getCollector(source.kind);
   if (!collector) {
@@ -95,7 +95,7 @@ export async function runCollector(
   try {
     const budget = new SubrequestBudget();
     const result = await collector.collect({
-      boardToken: source.board_token,
+      boardToken: source.boardToken,
       cursor: cursor ?? source.cursor,
       budget,
     });
@@ -105,7 +105,7 @@ export async function runCollector(
 
     for (const job of batch) {
       const companyId =
-        source.company_id ?? (await upsertCompany(db, source.label || job.companyName));
+        source.companyId ?? (await upsertCompany(db, source.label || job.companyName));
 
       const { jobId, isNew } = await resolveJob(db, env, sourceId, companyId, job);
       await linkSource(db, jobId, sourceId, job.externalId, job.applyUrl);

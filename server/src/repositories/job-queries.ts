@@ -1,14 +1,16 @@
-import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "../db/client";
-import type { JobRow } from "./jobs";
+import { execute, nowIso, parseJsonColumn, queryAll, queryOne, type Db } from "@/db/client";
+import { toFeedJob, toJob, type FeedJobRow, type JobRow } from "@/repositories/job-rows";
+import type { FeedFilters, FeedJob, Job, JobScore } from "@/types/job";
 
-export async function findJob(db: Db, id: string): Promise<JobRow | null> {
-  return queryOne<JobRow>(
+export async function findJob(db: Db, id: string): Promise<Job | null> {
+  const row = await queryOne<JobRow>(
     db,
     `SELECT j.*, c.name AS company_name FROM jobs j
      JOIN companies c ON c.id = j.company_id
      WHERE j.id = ?`,
     [id],
   );
+  return row ? toJob(row) : null;
 }
 
 export async function listOpenJobIds(db: Db, limit: number, offset = 0): Promise<string[]> {
@@ -20,25 +22,11 @@ export async function listOpenJobIds(db: Db, limit: number, offset = 0): Promise
   return rows.map((row) => row.id);
 }
 
-export interface FeedFilters {
-  minScore?: number;
-  search?: string;
-  remoteOnly?: boolean;
-  limit: number;
-  offset: number;
-}
-
-export interface FeedRow extends JobRow {
-  score: number;
-  reasons: string;
-  applied_status: string | null;
-}
-
 export async function listFeed(
   db: Db,
   userId: string,
   filters: FeedFilters,
-): Promise<FeedRow[]> {
+): Promise<FeedJob[]> {
   const conditions: string[] = ["js.user_id = ?", "j.is_open = 1"];
   const args: Array<string | number> = [userId];
 
@@ -56,7 +44,7 @@ export async function listFeed(
 
   args.push(filters.limit, filters.offset);
 
-  return queryAll<FeedRow>(
+  const rows = await queryAll<FeedJobRow>(
     db,
     `SELECT j.*, c.name AS company_name, js.score, js.reasons, a.status AS applied_status
      FROM job_scores js
@@ -68,6 +56,7 @@ export async function listFeed(
      LIMIT ? OFFSET ?`,
     args,
   );
+  return rows.map(toFeedJob);
 }
 
 export async function saveScore(
@@ -93,7 +82,7 @@ export async function getScore(
   db: Db,
   userId: string,
   jobId: string,
-): Promise<{ score: number; reasons: string[] } | null> {
+): Promise<JobScore | null> {
   const row = await queryOne<{ score: number; reasons: string }>(
     db,
     "SELECT score, reasons FROM job_scores WHERE user_id = ? AND job_id = ?",

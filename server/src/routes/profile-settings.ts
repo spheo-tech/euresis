@@ -1,15 +1,15 @@
 import type { Hono } from "hono";
-import { createDb } from "../db/client";
-import { randomId } from "../lib/crypto";
-import type { AppBindings } from "../lib/env";
-import { validationError } from "../lib/errors";
-import { currentUserId } from "../lib/middleware";
-import { enqueue } from "../lib/queue";
-import { TASK } from "../lib/tasks";
-import { preferencesSchema } from "../lib/validation";
-import { createResume } from "../repositories/resumes";
-import { setProfileStatus, updatePreferences } from "../repositories/users";
-import { assertValidResume, MAX_RESUME_BYTES } from "./uploads";
+import { createDb } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import type { AppBindings } from "@/lib/env";
+import { validationError } from "@/lib/errors";
+import { currentUserId } from "@/lib/middleware";
+import { enqueue } from "@/lib/queue";
+import { TASK } from "@/lib/tasks";
+import { preferencesSchema } from "@/schemas/profile";
+import { createResume } from "@/repositories/resumes";
+import { setProfileStatus, updatePreferences } from "@/repositories/users";
+import { assertValidResume, MAX_RESUME_BYTES } from "@/routes/uploads";
 
 export function registerProfileSettings(profileRoutes: Hono<AppBindings>) {
   profileRoutes.patch("/preferences", async (c) => {

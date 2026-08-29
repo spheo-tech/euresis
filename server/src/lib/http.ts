@@ -1,4 +1,4 @@
-import { rateLimited, timeoutError, upstreamError } from "./errors";
+import { rateLimited, timeoutError, upstreamError } from "@/lib/errors";
 
 export const SUBREQUEST_BUDGET = 40;
 

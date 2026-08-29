@@ -1,16 +1,16 @@
 import { extractText, getDocumentProxy } from "unpdf";
-import type { Db } from "../db/client";
-import type { Env } from "../lib/env";
-import { internalError } from "../lib/errors";
-import { enqueue } from "../lib/queue";
-import { TASK } from "../lib/tasks";
+import type { Db } from "@/db/client";
+import type { Env } from "@/lib/env";
+import { internalError } from "@/lib/errors";
+import { enqueue } from "@/lib/queue";
+import { TASK } from "@/lib/tasks";
 import {
   findResume,
   incrementAttempts,
   saveExtraction,
   setParseStatus,
-} from "../repositories/resumes";
-import { setProfileStatus } from "../repositories/users";
+} from "@/repositories/resumes";
+import { setProfileStatus } from "@/repositories/users";
 
 const MAX_PAGES_PER_INVOCATION = 3;
 const MIN_USEFUL_CHARACTERS = 120;
@@ -37,32 +37,32 @@ export async function extractResume(
   startPage = 0,
 ): Promise<void> {
   const resume = await findResume(db, resumeId);
-  if (!resume || resume.parse_status === "ready") return;
+  if (!resume || resume.parseStatus === "ready") return;
 
   const attempts = await incrementAttempts(db, resumeId);
   if (attempts > MAX_ATTEMPTS) {
     await setParseStatus(db, resumeId, "failed", "Could not read this file after several attempts");
-    await setProfileStatus(db, resume.user_id, "failed");
+    await setProfileStatus(db, resume.userId, "failed");
     return;
   }
 
   await setParseStatus(db, resumeId, "extracting");
-  await setProfileStatus(db, resume.user_id, "extracting");
+  await setProfileStatus(db, resume.userId, "extracting");
 
-  const object = await env.RESUMES.get(resume.r2_key);
+  const object = await env.RESUMES.get(resume.r2Key);
   if (!object) {
     await setParseStatus(db, resumeId, "failed", "Uploaded file is no longer available");
-    await setProfileStatus(db, resume.user_id, "failed");
+    await setProfileStatus(db, resume.userId, "failed");
     return;
   }
 
   const buffer = await object.arrayBuffer();
 
-  if (resume.mime_type.includes("word") || resume.filename.toLowerCase().endsWith(".docx")) {
+  if (resume.mimeType.includes("word") || resume.filename.toLowerCase().endsWith(".docx")) {
     const text = await extractDocx(buffer);
     if (text.length < MIN_USEFUL_CHARACTERS) {
       await setParseStatus(db, resumeId, "failed", "No readable text found in this document");
-      await setProfileStatus(db, resume.user_id, "failed");
+      await setProfileStatus(db, resume.userId, "failed");
       return;
     }
     await saveExtraction(db, resumeId, text, 0, "extracted");
@@ -77,7 +77,7 @@ export async function extractResume(
   const { text } = await extractText(pdf, { mergePages: false });
   const pages = Array.isArray(text) ? text : [String(text)];
   const slice = pages.slice(startPage, endPage).join("\n\n");
-  const combined = `${resume.extracted_text ?? ""}\n\n${slice}`.trim();
+  const combined = `${resume.extractedText ?? ""}\n\n${slice}`.trim();
 
   if (endPage < totalPages) {
     await saveExtraction(db, resumeId, combined, endPage, "extracting");
@@ -92,7 +92,7 @@ export async function extractResume(
       "failed",
       "This looks like a scanned or image-only file. Enter your details manually, or upload a text-based PDF.",
     );
-    await setProfileStatus(db, resume.user_id, "failed");
+    await setProfileStatus(db, resume.userId, "failed");
     return;
   }
 

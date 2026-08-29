@@ -8,12 +8,12 @@ import {
   normalizeLocation,
   normalizeTitle,
   stripHtml,
-} from "../domain/normalize";
-import { extractSkillsFromText } from "../domain/skills";
-import { upstreamError } from "../lib/errors";
-import { fetchJson } from "../lib/http";
-import type { NormalizedJob } from "../repositories/jobs";
-import type { CollectContext, CollectResult, JobCollector } from "./types";
+} from "@/domain/normalize";
+import { extractSkillsFromText } from "@/domain/skills";
+import { upstreamError } from "@/lib/errors";
+import { fetchJson } from "@/lib/http";
+import type { NormalizedJob } from "@/types/job";
+import type { CollectContext, CollectResult, JobCollector } from "@/types/collector";
 
 const PAGE_SIZE = 25;
 

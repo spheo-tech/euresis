@@ -1,14 +1,14 @@
 import { Hono } from "hono";
-import { createDb } from "../db/client";
-import type { AppBindings } from "../lib/env";
-import { notFound } from "../lib/errors";
-import { currentUserId, requireAuth } from "../lib/middleware";
-import { listEducations, listExperiences } from "../repositories/profile";
-import { findActiveResume } from "../repositories/resumes";
-import { listUserSkills } from "../repositories/skills";
-import { findById } from "../repositories/users";
-import { registerProfileEdit } from "./profile-edit";
-import { registerProfileSettings } from "./profile-settings";
+import { createDb } from "@/db/client";
+import type { AppBindings } from "@/lib/env";
+import { notFound } from "@/lib/errors";
+import { currentUserId, requireAuth } from "@/lib/middleware";
+import { listEducations, listExperiences } from "@/repositories/profile";
+import { findActiveResume } from "@/repositories/resumes";
+import { listUserSkills } from "@/repositories/skills";
+import { findById } from "@/repositories/users";
+import { registerProfileEdit } from "@/routes/profile-edit";
+import { registerProfileSettings } from "@/routes/profile-settings";
 
 const STAGE_MESSAGES: Record<string, string> = {
   pending: "Queued to read your résumé",
@@ -36,7 +36,7 @@ profileRoutes.get("/parse-status", async (c) => {
     stage: user.profileStatus,
     message: STAGE_MESSAGES[user.profileStatus] ?? "Working",
     terminal: ["ready", "confirmed", "failed"].includes(user.profileStatus),
-    error: resume?.parse_error ?? null,
+    error: resume?.parseError ?? null,
   });
 });
 
@@ -55,32 +55,9 @@ profileRoutes.get("/", async (c) => {
   ]);
 
   return c.json({
-    profile: {
-      ...user,
-      skills,
-      experiences: experiences.map((row) => ({
-        id: row.id,
-        organisation: row.organisation,
-        title: row.title,
-        location: row.location,
-        startedOn: row.started_on,
-        endedOn: row.ended_on,
-        isCurrent: row.is_current === 1,
-        summary: row.summary,
-        source: row.source,
-      })),
-      educations: educations.map((row) => ({
-        id: row.id,
-        institution: row.institution,
-        qualification: row.qualification,
-        fieldOfStudy: row.field_of_study,
-        startedOn: row.started_on,
-        endedOn: row.ended_on,
-        source: row.source,
-      })),
-    },
+    profile: { ...user, skills, experiences, educations },
     resume: resume
-      ? { id: resume.id, filename: resume.filename, parseStatus: resume.parse_status }
+      ? { id: resume.id, filename: resume.filename, parseStatus: resume.parseStatus }
       : null,
   });
 });

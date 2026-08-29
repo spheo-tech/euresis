@@ -1,18 +1,12 @@
-import { queryAll, type Db } from "../db/client";
-import type { ApplicationRow } from "./applications";
-
-export interface ApplicationListRow extends ApplicationRow {
-  title: string;
-  company_name: string;
-  apply_url: string;
-  score: number | null;
-}
+import { queryAll, type Db } from "@/db/client";
+import { toApplicationListItem, type ApplicationListRow } from "@/repositories/application-rows";
+import type { ApplicationListItem } from "@/types/application";
 
 export async function listApplications(
   db: Db,
   userId: string,
   status?: string,
-): Promise<ApplicationListRow[]> {
+): Promise<ApplicationListItem[]> {
   const conditions = ["a.user_id = ?"];
   const args: Array<string | number> = [userId];
 
@@ -21,7 +15,7 @@ export async function listApplications(
     args.push(status);
   }
 
-  return queryAll<ApplicationListRow>(
+  const rows = await queryAll<ApplicationListRow>(
     db,
     `SELECT a.*, j.title, j.apply_url, c.name AS company_name, js.score
      FROM applications a
@@ -33,6 +27,7 @@ export async function listApplications(
      LIMIT 100`,
     args,
   );
+  return rows.map(toApplicationListItem);
 }
 
 export async function listAppliedJobIds(db: Db, userId: string): Promise<string[]> {

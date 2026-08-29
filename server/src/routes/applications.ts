@@ -1,18 +1,18 @@
 import { Hono } from "hono";
-import { createDb } from "../db/client";
-import type { AppBindings } from "../lib/env";
-import { conflict, forbidden, notFound, validationError } from "../lib/errors";
-import { currentUserId, requireAuth } from "../lib/middleware";
-import { answersUpdateSchema } from "../lib/validation";
-import { registerSubmitRoute } from "./applications-submit";
+import { createDb } from "@/db/client";
+import type { AppBindings } from "@/lib/env";
+import { conflict, forbidden, notFound, validationError } from "@/lib/errors";
+import { currentUserId, requireAuth } from "@/lib/middleware";
+import { answersUpdateSchema } from "@/schemas/application";
+import { registerSubmitRoute } from "@/routes/applications-submit";
 import {
   findApplicationById,
   listApplications,
   listEvents,
   updateAnswers,
-} from "../repositories/applications";
-import { findJob } from "../repositories/jobs";
-import { prepareApplication } from "../workers/prepare";
+} from "@/repositories/applications";
+import { findJob } from "@/repositories/jobs";
+import { prepareApplication } from "@/services/application-preparation";
 
 export const applicationRoutes = new Hono<AppBindings>();
 
@@ -20,21 +20,10 @@ applicationRoutes.use("*", requireAuth);
 
 applicationRoutes.get("/", async (c) => {
   const db = createDb(c.env);
-  const rows = await listApplications(db, currentUserId(c), c.req.query("status"));
+  const applications = await listApplications(db, currentUserId(c), c.req.query("status"));
 
   return c.json({
-    applications: rows.map((row) => ({
-      id: row.id,
-      jobId: row.job_id,
-      title: row.title,
-      companyName: row.company_name,
-      status: row.status,
-      score: row.score,
-      applyUrl: row.apply_url,
-      preparedAt: row.prepared_at,
-      submittedAt: row.submitted_at,
-      ineligibleReason: row.ineligible_reason,
-    })),
+    applications: applications.map(({ userId, answers, requirements, submitter, ...rest }) => rest),
   });
 });
 
@@ -68,9 +57,9 @@ applicationRoutes.get("/:id", async (c) => {
       ? {
           id: job.id,
           title: job.title,
-          companyName: job.company_name,
+          companyName: job.companyName,
           location: job.location,
-          applyUrl: job.apply_url,
+          applyUrl: job.applyUrl,
         }
       : null,
     events,

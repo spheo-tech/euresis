@@ -1,23 +1,10 @@
-import { execute, nowIso, queryAll, queryOne, type Db } from "../db/client";
-import { randomId } from "../lib/crypto";
+import { execute, nowIso, queryAll, queryOne, type Db } from "@/db/client";
+import { randomId } from "@/lib/crypto";
+import { toJobSource, type SourceRow } from "@/repositories/source-rows";
+import type { JobSource } from "@/types/resume";
 
-export interface SourceRow {
-  id: string;
-  kind: "greenhouse" | "lever";
-  board_token: string;
-  company_id: string | null;
-  label: string;
-  is_enabled: number;
-  interval_minutes: number;
-  cursor: string | null;
-  last_run_at: string | null;
-  next_run_at: string | null;
-  last_error: string | null;
-  consecutive_failures: number;
-}
-
-export async function listDueSources(db: Db, limit: number): Promise<SourceRow[]> {
-  return queryAll<SourceRow>(
+export async function listDueSources(db: Db, limit: number): Promise<JobSource[]> {
+  const rows = await queryAll<SourceRow>(
     db,
     `SELECT * FROM job_sources
      WHERE is_enabled = 1 AND (next_run_at IS NULL OR next_run_at <= ?)
@@ -25,10 +12,12 @@ export async function listDueSources(db: Db, limit: number): Promise<SourceRow[]
      LIMIT ?`,
     [nowIso(), limit],
   );
+  return rows.map(toJobSource);
 }
 
-export async function findSource(db: Db, id: string): Promise<SourceRow | null> {
-  return queryOne<SourceRow>(db, "SELECT * FROM job_sources WHERE id = ?", [id]);
+export async function findSource(db: Db, id: string): Promise<JobSource | null> {
+  const row = await queryOne<SourceRow>(db, "SELECT * FROM job_sources WHERE id = ?", [id]);
+  return row ? toJobSource(row) : null;
 }
 
 export async function addSource(
@@ -57,13 +46,13 @@ export async function markRunStarted(db: Db, id: string): Promise<void> {
 
 export async function scheduleNextRun(
   db: Db,
-  source: SourceRow,
+  source: JobSource,
   cursor: string | null,
   error?: string,
 ): Promise<void> {
-  const failures = error ? source.consecutive_failures + 1 : 0;
+  const failures = error ? source.consecutiveFailures + 1 : 0;
   const backoff = error ? Math.min(2 ** failures, 8) : 1;
-  const delayMinutes = cursor ? 1 : source.interval_minutes * backoff;
+  const delayMinutes = cursor ? 1 : source.intervalMinutes * backoff;
   const nextRun = new Date(Date.now() + delayMinutes * 60_000).toISOString();
 
   await execute(

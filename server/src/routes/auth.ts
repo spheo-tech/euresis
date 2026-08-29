@@ -1,18 +1,18 @@
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { createDb } from "../db/client";
-import { hashPassword, verifyPassword } from "../lib/crypto";
-import type { AppBindings } from "../lib/env";
-import { conflict, unauthorized, validationError } from "../lib/errors";
+import { createDb } from "@/db/client";
+import { hashPassword, verifyPassword } from "@/lib/crypto";
+import type { AppBindings } from "@/lib/env";
+import { conflict, unauthorized, validationError } from "@/lib/errors";
 import {
   SESSION_COOKIE,
   clientKey,
   enforceRateLimit,
   sessionCookieOptions,
-} from "../lib/middleware";
-import { loginSchema, registerSchema } from "../lib/validation";
-import { createSession, deleteSession } from "../repositories/sessions";
-import { createUser, findByEmail } from "../repositories/users";
+} from "@/lib/middleware";
+import { loginSchema, registerSchema } from "@/schemas/auth";
+import { createSession, deleteSession } from "@/repositories/sessions";
+import { createUser, findByEmail } from "@/repositories/users";
 
 const DUMMY_HASH =
   "pbkdf2$210000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
@@ -60,7 +60,7 @@ authRoutes.post("/login", async (c) => {
   const db = createDb(c.env);
   const user = await findByEmail(db, parsed.data.email);
 
-  const hash = user?.password_hash ?? DUMMY_HASH;
+  const hash = user?.passwordHash ?? DUMMY_HASH;
   const valid = await verifyPassword(parsed.data.password, hash);
 
   if (!user || !valid) {
@@ -70,7 +70,7 @@ authRoutes.post("/login", async (c) => {
   const session = await createSession(db, user.id);
   setCookie(c, SESSION_COOKIE, session.token, sessionCookieOptions(c.env, session.expiresAt));
 
-  return c.json({ userId: user.id, profileStatus: user.profile_status });
+  return c.json({ userId: user.id, profileStatus: user.profileStatus });
 });
 
 authRoutes.post("/logout", async (c) => {

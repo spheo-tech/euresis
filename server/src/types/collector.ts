@@ -1,5 +1,5 @@
-import type { NormalizedJob } from "../repositories/jobs";
-import type { SubrequestBudget } from "../lib/http";
+import type { SubrequestBudget } from "@/lib/http";
+import type { NormalizedJob } from "@/types/job";
 
 export interface CollectContext {
   boardToken: string;

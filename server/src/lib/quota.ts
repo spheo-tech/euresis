@@ -1,4 +1,4 @@
-import { execute, queryOne, type Db } from "../db/client";
+import { execute, queryOne, type Db } from "@/db/client";
 
 export const QUOTA = {
   groqRequests: { resource: "groq.requests", limit: 900 },

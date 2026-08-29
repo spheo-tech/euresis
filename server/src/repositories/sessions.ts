@@ -1,5 +1,5 @@
-import { execute, nowIso, queryOne, type Db } from "../db/client";
-import { randomToken } from "../lib/crypto";
+import { execute, nowIso, queryOne, type Db } from "@/db/client";
+import { randomToken } from "@/lib/crypto";
 
 const SESSION_DAYS = 30;
 

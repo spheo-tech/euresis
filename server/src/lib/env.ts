@@ -1,4 +1,4 @@
-import type { QueueTask } from "./tasks";
+import type { QueueTask } from "@/lib/tasks";
 
 export interface Env {
   ENVIRONMENT: string;

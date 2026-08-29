@@ -1,8 +1,8 @@
-import { WEIGHTS, scoreExperience, scoreSkills } from "./scoring-fit";
-import { scoreLocation, scoreRole, scoreSalary, scoreSeniority } from "./scoring-context";
-import type { ScoreBreakdown, ScoreResult, ScoringJob, ScoringProfile } from "./scoring-types";
+import { WEIGHTS, scoreExperience, scoreSkills } from "@/domain/scoring-fit";
+import { scoreLocation, scoreRole, scoreSalary, scoreSeniority } from "@/domain/scoring-context";
+import type { ScoreBreakdown, ScoreResult, ScoringJob, ScoringProfile } from "@/types/scoring";
 
-export type * from "./scoring-types";
+export type * from "@/types/scoring";
 
 export function scoreJob(profile: ScoringProfile, job: ScoringJob): ScoreResult {
   const skills = scoreSkills(profile, job);
