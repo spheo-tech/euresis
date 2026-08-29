@@ -76,9 +76,19 @@ often broken:
 Full detail in the [server rulebook](docs/rulebook/backend.md).
 
 - **Layers are one-directional:** `routes → domain → repositories`. Routes hold no
-  business logic and no SQL.
+  business logic and no SQL, never import from `workers/`, and collectors never
+  import from `repositories/`. Logic both a route and a worker need lives in
+  `services/`.
 - **`domain/` is framework-free** — it imports neither Hono nor Cloudflare nor
-  libSQL types. This is what keeps it testable and portable.
+  libSQL types, and it imports types rather than schemas. Validation happens at
+  the boundary; domain receives already-parsed shapes.
+- **Rows never leave the repository.** A `*Row` type lives in a `*-rows.ts`
+  module beside its queries and is never exported past them. Repositories map
+  rows to domain types (`is_remote` → `isRemote`, JSON `TEXT` → a real array) and
+  return those. A route that reads `row.company_name` is in the wrong layer.
+- **Types in `src/types/`, schemas in `src/schemas/`**, both grouped by domain.
+  Compose with `Pick`/`Omit`/`Partial`/`z.infer`; never hand-write a shape twice.
+- **Imports use the `@/` alias**, never a climbing relative path.
 - **Platform limits are rules:** 10 ms CPU per invocation, 50 subrequests, 5 cron
   triggers per account, 10k queue ops/day, 24 h queue retention. Work is
   batched, checkpointed, resumable, and idempotent.

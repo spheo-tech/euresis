@@ -21,6 +21,84 @@ One backend-specific note: the temptation to explain a non-obvious external API 
 
 ---
 
+## File naming (non-negotiable)
+
+**Every file in `server/` is named in `kebab-case`**, the same rule the
+[web rulebook](frontend.md#file-naming-non-negotiable) states and for the same
+reason: Linux and CI distinguish `Foo.ts` from `foo.ts` where Windows and macOS
+do not, so a casing-only rename breaks the build somewhere nobody is looking.
+
+Exports keep their conventional casing — a type is `PascalCase`, a function
+`camelCase`, a constant `SCREAMING_SNAKE`. Only the filename and the directory
+are kebab-case.
+
+---
+
+## Types, schemas, and code are separate (non-negotiable)
+
+The same segregation the [web rulebook](frontend.md#application) requires, and
+for the same reason: a type declared beside the function that happens to use it
+first is a type the next caller cannot find, so the next caller writes it again.
+
+- **Types live in `src/types/`**, grouped by domain — one file per domain
+  (`job.ts`, `user.ts`, `application.ts`, `resume.ts`), not one per consumer.
+  A repository, a route, a worker, and a collector that all talk about a job
+  import the *same* `Job`.
+- **Zod schemas live in `src/schemas/`**, grouped the same way, and never in
+  `lib/`. A schema is runtime code that emits a validator; a type is a
+  declaration that vanishes at build time. They are different things with
+  different lifetimes, so they do not share a file.
+- **Infer, never restate.** A shape that a schema already describes is obtained
+  with `z.infer`, and a shape derived from another is built with `Pick`, `Omit`,
+  and `Partial`. Two hand-written definitions of one shape will disagree, and the
+  disagreement will surface as a bug in production rather than a type error.
+- **`domain/` imports types, never schemas.** Domain logic operates on shapes; it
+  does not validate. Validation happens at the boundary that admits the data —
+  a route, a queue consumer, a collector — and the parsed result is handed
+  inward. A domain function importing from `schemas/` means a boundary was
+  missed.
+
+---
+
+## Rows never leave the repository (non-negotiable)
+
+A database row is a driver detail: snake_case columns, integers standing in for
+booleans, JSON kept as `TEXT` because SQLite has no `jsonb` (ADR-0001). None of
+that is allowed to escape.
+
+- **A `*Row` type is private to its repository module.** It is not exported, not
+  imported by a route, a worker, or a collector, and never named in a response.
+- **Repositories return domain types.** The row → domain mapping (`is_remote === 1`
+  to `isRemote`, `parseJsonColumn` to a real array, `company_name` to
+  `companyName`) happens in the repository, once, next to the query that produced
+  the row. A route that writes `row.company_name` is doing the repository's job
+  in the wrong layer, and it will drift the moment a second route needs the same
+  shape.
+- **`parseJsonColumn` and the rest of `db/client` are repository-only imports.**
+  A route importing from `db/` — beyond `createDb` to obtain a handle — is
+  reaching past a layer.
+- **Serialization is not mapping.** A route may pick fields for a response; it
+  may not translate storage encodings into meaning.
+
+---
+
+## Layers, precisely
+
+`routes → domain → repositories` is one-directional and has no shortcuts, and
+two more edges matter:
+
+- **Routes never import from `workers/`.** A worker is a queue consumer: it
+  unwraps a message, calls the same logic a route would, and records the result.
+  When a route and a worker need to do the same thing, that thing belongs in
+  `domain/` (if it is pure) or in a repository (if it is persistence), and both
+  call it. A route importing a worker couples the HTTP surface to the queue.
+- **Collectors never import from `repositories/`.** A collector's output is a
+  normalized job shape from `types/`, not a repository's insert argument. It
+  fetches, parses, normalizes, and returns; persisting the result is the caller's
+  concern.
+
+---
+
 ## Global
 
 - **One file = one responsibility.** Don't mix routing, business logic, SQL, and types in one file.
@@ -29,10 +107,14 @@ One backend-specific note: the temptation to explain a non-obvious external API 
   - `domain/` — business logic as plain functions. **Imports neither Hono nor Cloudflare types.** This is a lint-enforced rule, not a preference.
   - `repositories/` — every database call in the codebase. Returns domain types, never raw driver rows.
   - `workers/` — queue consumers and the cron dispatcher. Thin, like routes: unwrap the message, call domain, record the result.
+  - `services/` — work that spans repositories and domain and is needed by more than one caller (a route *and* a queue consumer). Knows nothing about HTTP or queue messages.
   - `collectors/` — one module per job source, all behind the same interface.
-  - `lib/` — cross-cutting only: errors, validation helpers, quota accounting, logging.
+  - `lib/` — cross-cutting only: errors, HTTP, quota accounting, logging. Not a home for schemas or types.
+  - `types/` — every shared type, grouped by domain.
+  - `schemas/` — every Zod schema, grouped by domain.
 - **`domain/` is framework-free and platform-free.** If a domain function imports `hono`, `@cloudflare/workers-types`, or `@libsql/client`, that is a bug. This is what makes the logic testable without a Worker and portable if ADR-0003 is ever reversed.
 - **Everything is TypeScript strict.** No `any`. `unknown` plus a Zod parse at every boundary.
+- **Imports use the `@/` alias**, never a relative path that climbs (`../../lib/errors`). `@/lib/errors` reads the same from every file and survives a move. Within one module, a sibling import is still written `@/`-absolute for consistency.
 
 ---
 
