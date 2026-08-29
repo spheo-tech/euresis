@@ -14,6 +14,7 @@ export interface UserRow {
   preferred_roles: string;
   preferred_locations: string;
   minimum_salary: number | null;
+  current_salary: number | null;
   profile_status: string;
   profile_confirmed_at: string | null;
   auto_prepare_enabled: number;
@@ -38,6 +39,7 @@ export interface User {
   preferredRoles: string[];
   preferredLocations: string[];
   minimumSalary: number | null;
+  currentSalary: number | null;
   profileStatus: string;
   profileConfirmedAt: string | null;
   autoPrepareEnabled: boolean;
@@ -58,6 +60,7 @@ export function toUser(row: UserRow): User {
     preferredRoles: parseJsonColumn<string[]>(row.preferred_roles, []),
     preferredLocations: parseJsonColumn<string[]>(row.preferred_locations, []),
     minimumSalary: row.minimum_salary,
+    currentSalary: row.current_salary,
     profileStatus: row.profile_status,
     profileConfirmedAt: row.profile_confirmed_at,
     autoPrepareEnabled: row.auto_prepare_enabled === 1,

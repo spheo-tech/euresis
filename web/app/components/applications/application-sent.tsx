@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { Button } from "~/components/ui/Button";
+import { Button } from "~/components/ui/button";
 import { ROUTES } from "~/data/constants";
 
 export function ApplicationSent({ handoffUrl }: { handoffUrl: string }) {

@@ -4,12 +4,12 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { useLogin } from "~/api/auth";
-import { AuthAside } from "~/components/ui/AuthAside";
-import { Button } from "~/components/ui/Button";
-import { InputField } from "~/components/ui/Field";
-import { AuthShell } from "~/components/ui/AuthShell";
+import { AuthAside } from "~/components/ui/auth-aside";
+import { AuthShell } from "~/components/ui/auth-shell";
+import { Button } from "~/components/ui/button";
+import { InputField } from "~/components/ui/field";
 import { ROUTES } from "~/data/constants";
-import { ApiError } from "~/lib/api-client";
+import { useSubmitFeedback } from "~/hooks/use-submit-feedback";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -30,19 +30,20 @@ const NEXT_ROUTE: Record<string, string> = {
 export default function Login() {
   const navigate = useNavigate();
   const login = useLogin();
-  const [submitError, setSubmitError] = useState<string>();
+  const { submitError, clear, fail, succeed } = useSubmitFeedback(
+    "Could not sign you in. Try again.",
+  );
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    setSubmitError(undefined);
+    clear();
     try {
       const result = await login.mutateAsync(values);
+      succeed("Signed in");
       navigate(NEXT_ROUTE[result.profileStatus] ?? ROUTES.jobs, { replace: true });
     } catch (error) {
-      setSubmitError(
-        error instanceof ApiError ? error.message : "Could not sign you in. Try again.",
-      );
+      fail(error);
     }
   });
 

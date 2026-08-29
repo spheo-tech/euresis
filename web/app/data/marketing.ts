@@ -1,4 +1,4 @@
-import type { IconName } from "~/components/ui/Icon";
+import type { IconName } from "~/components/ui/icon";
 
 export const PREVIEW_JOBS = [
   {

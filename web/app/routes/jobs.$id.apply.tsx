@@ -6,11 +6,12 @@ import {
   useSubmitApplication,
 } from "~/api/applications";
 import { useJob } from "~/api/jobs";
-import { AnswerEditor } from "~/components/applications/AnswerEditor";
-import { ApplicationSent } from "~/components/applications/ApplicationSent";
-import { Button } from "~/components/ui/Button";
-import { StickyBar } from "~/components/ui/Layout";
-import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
+import { AnswerEditor } from "~/components/applications/answer-editor";
+import { ApplicationSent } from "~/components/applications/application-sent";
+import { Button } from "~/components/ui/button";
+import { StickyBar } from "~/components/ui/layout";
+import { ErrorScreen, LoadingScreen } from "~/components/ui/screens";
+import { useToast } from "~/components/ui/toast";
 import { ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 import type { ApplicationAnswer } from "~/types/api";
@@ -23,6 +24,7 @@ export default function ApplyToJob() {
   const prepare = usePrepareApplication();
   const saveAnswers = useSaveAnswers();
   const submit = useSubmitApplication();
+  const { notify } = useToast();
 
   const [answers, setAnswers] = useState<ApplicationAnswer[]>([]);
   const [applicationId, setApplicationId] = useState<string | null>(null);
@@ -90,10 +92,12 @@ export default function ApplyToJob() {
       });
       const result = await submit.mutateAsync({ id: applicationId });
       setSent({ url: result.handoffUrl });
+      notify("Application ready to send");
     } catch (error) {
-      setSubmitError(
-        error instanceof ApiError ? error.message : "Could not send this application.",
-      );
+      const message =
+        error instanceof ApiError ? error.message : "Could not send this application.";
+      setSubmitError(message);
+      notify(message, "error");
     }
   };
 

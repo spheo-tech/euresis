@@ -15,7 +15,7 @@ export function ScoreFilters({ value, onChange }: ScoreFiltersProps) {
           type="button"
           onClick={() => onChange(filter.value)}
           className={cn(
-            "min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
+            "min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
             value === filter.value
               ? "border-primary bg-primary-muted text-primary"
               : "border-border text-secondary hover:border-primary/40 hover:text-heading",

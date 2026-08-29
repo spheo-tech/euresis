@@ -1,4 +1,4 @@
-import { Icon } from "~/components/ui/Icon";
+import { Icon } from "~/components/ui/icon";
 import { FEATURES, HOW_IT_WORKS } from "~/data/marketing";
 
 export function FeatureGrid() {

@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "~/components/ui/Icon";
+import { Icon, type IconName } from "~/components/ui/icon";
 import { cn } from "~/lib/cn";
 import type { JobListItem } from "~/types/api";
 

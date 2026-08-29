@@ -1,48 +1,23 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { useConfirmProfile, useProfile, useUpdateProfile } from "~/api/profile";
-import { EducationList, ExperienceList } from "~/components/onboarding/ExperienceList";
-import { PreferenceFields, ProfileFields } from "~/components/onboarding/ProfileFields";
-import { Button } from "~/components/ui/Button";
-import { StickyBar } from "~/components/ui/Layout";
-import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
-import { ROUTES } from "~/data/constants";
-import { draftToUpdate, useProfileDraft } from "~/hooks/useProfileDraft";
+import { useProfile } from "~/api/profile";
+import { EducationList, ExperienceList } from "~/components/onboarding/experience-list";
+import { PreferenceFields } from "~/components/onboarding/preference-fields";
+import { ProfileFields } from "~/components/onboarding/profile-fields";
+import { Button } from "~/components/ui/button";
+import { StickyBar } from "~/components/ui/layout";
+import { ErrorScreen, LoadingScreen } from "~/components/ui/screens";
+import { Section } from "~/components/ui/section";
+import { useConfirmProfileFlow } from "~/hooks/use-confirm-profile";
+import { useProfileForm } from "~/hooks/use-profile-form";
 
 export default function RegisterReview() {
-  const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useProfile();
-  const { draft, update } = useProfileDraft(data?.profile);
-
-  const updateProfile = useUpdateProfile();
-  const confirmProfile = useConfirmProfile();
-  const [missingName, setMissingName] = useState(false);
-  const [submitError, setSubmitError] = useState<string>();
+  const { form, draft, update } = useProfileForm(data?.profile);
+  const { submit, pending } = useConfirmProfileFlow();
 
   if (isLoading) return <LoadingScreen message="Loading your profile" />;
   if (error || !data) {
     return <ErrorScreen message="We could not load your profile." onRetry={() => refetch()} />;
   }
-
-  const handleConfirm = async () => {
-    if (!draft.fullName.trim()) {
-      setMissingName(true);
-      return;
-    }
-
-    setMissingName(false);
-    setSubmitError(undefined);
-
-    try {
-      await updateProfile.mutateAsync(draftToUpdate(draft));
-      await confirmProfile.mutateAsync();
-      navigate(ROUTES.jobs, { replace: true });
-    } catch {
-      setSubmitError("Could not save your profile. Try again.");
-    }
-  };
-
-  const pending = updateProfile.isPending || confirmProfile.isPending;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-8 pb-28 sm:px-8">
@@ -53,40 +28,30 @@ export default function RegisterReview() {
         </p>
       </header>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">About you</h2>
-        <ProfileFields draft={draft} onChange={update} missingName={missingName} />
-      </section>
+      <Section title="About you">
+        <ProfileFields
+          draft={draft}
+          onChange={update}
+          missingName={Boolean(form.formState.errors.fullName)}
+        />
+      </Section>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
-          What you are looking for
-        </h2>
+      <Section title="What you are looking for">
         <PreferenceFields draft={draft} onChange={update} />
-      </section>
+      </Section>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">Experience</h2>
+      <Section title="Experience">
         <ExperienceList items={data.profile.experiences} />
-      </section>
+      </Section>
 
       {data.profile.educations.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-secondary">
-            Education
-          </h2>
+        <Section title="Education">
           <EducationList items={data.profile.educations} />
-        </section>
-      )}
-
-      {submitError && (
-        <p className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-          {submitError}
-        </p>
+        </Section>
       )}
 
       <StickyBar>
-        <Button size="lg" fullWidth loading={pending} onClick={handleConfirm}>
+        <Button size="lg" fullWidth loading={pending} onClick={form.handleSubmit(submit)}>
           Confirm and find jobs
         </Button>
       </StickyBar>

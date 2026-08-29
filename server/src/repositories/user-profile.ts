@@ -11,6 +11,7 @@ export interface ProfileFields {
   preferredRoles?: string[];
   preferredLocations?: string[];
   minimumSalary?: number | null;
+  currentSalary?: number | null;
 }
 
 export async function updateProfile(
@@ -38,6 +39,7 @@ export async function updateProfile(
   if (fields.preferredLocations !== undefined)
     push("preferred_locations", JSON.stringify(fields.preferredLocations));
   if (fields.minimumSalary !== undefined) push("minimum_salary", fields.minimumSalary);
+  if (fields.currentSalary !== undefined) push("current_salary", fields.currentSalary);
 
   if (sets.length === 0) return;
 

@@ -26,6 +26,7 @@ export interface ProfileUpdate {
   preferredRoles?: string[];
   preferredLocations?: string[];
   minimumSalary?: number | null;
+  currentSalary?: number | null;
   experiences?: Array<{
     organisation: string;
     title: string;

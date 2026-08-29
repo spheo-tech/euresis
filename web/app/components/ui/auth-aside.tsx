@@ -1,4 +1,4 @@
-import { Icon } from "~/components/ui/Icon";
+import { Icon } from "~/components/ui/icon";
 import { AUTH_HIGHLIGHTS } from "~/data/marketing";
 
 export function AuthAside({ headline }: { headline: string }) {

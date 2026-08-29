@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { useApplications } from "~/api/applications";
-import { AppShell, PageHeader } from "~/components/ui/Layout";
-import { NavBar } from "~/components/ui/NavBar";
-import { EmptyState, ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
+import { AppShell, PageHeader } from "~/components/ui/layout";
+import { NavBar } from "~/components/ui/nav-bar";
+import { EmptyState, ErrorScreen, LoadingScreen } from "~/components/ui/screens";
 import { APPLICATION_STATUS_LABELS, ROUTES } from "~/data/constants";
 import { cn } from "~/lib/cn";
 import { formatRelativeDate } from "~/lib/format";

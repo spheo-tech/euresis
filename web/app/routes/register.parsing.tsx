@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useParseStatus } from "~/api/profile";
-import { AuthAside } from "~/components/ui/AuthAside";
-import { Button } from "~/components/ui/Button";
-import { Icon } from "~/components/ui/Icon";
-import { AuthShell } from "~/components/ui/AuthShell";
-import { Steps } from "~/components/ui/Layout";
-import { ParseProgress } from "~/components/onboarding/ParseProgress";
-import { ErrorScreen } from "~/components/ui/Screens";
+import { AuthAside } from "~/components/ui/auth-aside";
+import { Button } from "~/components/ui/button";
+import { Icon } from "~/components/ui/icon";
+import { AuthShell } from "~/components/ui/auth-shell";
+import { Steps } from "~/components/ui/layout";
+import { ParseProgress } from "~/components/onboarding/parse-progress";
+import { ErrorScreen } from "~/components/ui/screens";
 import { ONBOARDING_STEPS, ROUTES } from "~/data/constants";
 import { ApiError } from "~/lib/api-client";
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Icon } from "~/components/ui/Icon";
+import { Icon } from "~/components/ui/icon";
 import { cn } from "~/lib/cn";
 import { MAX_RESUME_BYTES, RESUME_ACCEPT } from "~/data/constants";
 

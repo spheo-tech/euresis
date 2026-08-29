@@ -1,5 +1,5 @@
-import { TextAreaField } from "~/components/ui/Field";
-import { InputField } from "~/components/ui/Field";
+import { TextAreaField } from "~/components/ui/field";
+import { InputField } from "~/components/ui/field";
 import type { ApplicationAnswer } from "~/types/api";
 
 const SOURCE_LABELS: Record<ApplicationAnswer["source"], string | null> = {

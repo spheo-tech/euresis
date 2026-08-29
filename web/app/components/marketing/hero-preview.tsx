@@ -1,4 +1,4 @@
-import { Icon } from "~/components/ui/Icon";
+import { Icon } from "~/components/ui/icon";
 import { PREVIEW_JOBS } from "~/data/marketing";
 
 export function HeroPreview() {

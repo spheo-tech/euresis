@@ -22,7 +22,7 @@ export function Chip({ label, onRemove, tone = "default" }: ChipProps) {
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${label}`}
-          className="text-secondary hover:text-danger"
+          className="-mr-1 flex size-6 items-center justify-center text-base leading-none text-secondary hover:text-danger"
         >
           ×
         </button>

@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import { cn } from "~/lib/cn";
 
 const CONTROL =
@@ -52,6 +57,56 @@ export function TextAreaField({ label, error, hint, badge, className, ...props }
   return (
     <FieldShell label={label} error={error} hint={hint} badge={badge}>
       <textarea {...props} className={cn(CONTROL, "min-h-28 resize-y", error && "border-danger", className)} />
+    </FieldShell>
+  );
+}
+
+interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  label: string;
+  error?: string | undefined;
+  hint?: string | undefined;
+  badge?: ReactNode;
+  placeholder?: string;
+  options: ReadonlyArray<{ label: string; value: string }>;
+}
+
+export function SelectField({
+  label,
+  error,
+  hint,
+  badge,
+  placeholder,
+  options,
+  className,
+  ...props
+}: SelectFieldProps) {
+  return (
+    <FieldShell label={label} error={error} hint={hint} badge={badge}>
+      <div className="relative">
+        <select
+          {...props}
+          className={cn(
+            CONTROL,
+            "appearance-none pr-10",
+            !props.value && "text-secondary/60",
+            error && "border-danger",
+            className,
+          )}
+        >
+          {placeholder && <option value="">{placeholder}</option>}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-secondary"
+        >
+          ▾
+        </span>
+      </div>
     </FieldShell>
   );
 }

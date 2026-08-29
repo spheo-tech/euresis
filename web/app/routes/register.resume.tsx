@@ -1,33 +1,36 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useUploadResume } from "~/api/auth";
-import { ResumeDropzone } from "~/components/onboarding/ResumeDropzone";
-import { AuthAside } from "~/components/ui/AuthAside";
-import { Button } from "~/components/ui/Button";
-import { AuthShell } from "~/components/ui/AuthShell";
-import { Steps } from "~/components/ui/Layout";
+import { ResumeDropzone } from "~/components/onboarding/resume-dropzone";
+import { AuthAside } from "~/components/ui/auth-aside";
+import { AuthShell } from "~/components/ui/auth-shell";
+import { Button } from "~/components/ui/button";
+import { Steps } from "~/components/ui/layout";
 import { ONBOARDING_STEPS, ROUTES } from "~/data/constants";
-import { ApiError } from "~/lib/api-client";
+import { useSubmitFeedback } from "~/hooks/use-submit-feedback";
 
 export default function RegisterResume() {
   const navigate = useNavigate();
   const [resume, setResume] = useState<File | null>(null);
-  const [error, setError] = useState<string>();
+  const { submitError: error, clear, fail, reject, succeed } = useSubmitFeedback(
+    "Upload failed. Try again.",
+  );
 
   const upload = useUploadResume();
 
   const onSubmit = async () => {
     if (!resume) {
-      setError("Choose your résumé to continue");
+      reject("Choose your résumé to continue");
       return;
     }
 
-    setError(undefined);
+    clear();
     try {
       await upload.mutateAsync({ resume });
+      succeed("Résumé uploaded");
       navigate(ROUTES.parsing);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : "Upload failed. Try again.");
+      fail(cause);
     }
   };
 

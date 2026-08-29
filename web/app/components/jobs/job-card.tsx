@@ -1,9 +1,9 @@
 import { Link } from "react-router";
-import { Icon } from "~/components/ui/Icon";
+import { Icon } from "~/components/ui/icon";
 import { ROUTES } from "~/data/constants";
 import { formatRelativeDate, formatSalary } from "~/lib/format";
 import type { JobListItem } from "~/types/api";
-import { ScoreBadge } from "./ScoreBadge";
+import { ScoreBadge } from "~/components/jobs/score-badge";
 
 export function JobCard({ job }: { job: JobListItem }) {
   const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency);

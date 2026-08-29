@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useProfile } from "~/api/profile";
 import { cn } from "~/lib/cn";
-import { TopBar } from "./TopBar";
+import { TopBar } from "~/components/ui/top-bar";
 
 interface AppShellProps {
   children: ReactNode;
@@ -105,7 +105,7 @@ export function StickyBar({ children, withNav = false }: StickyBarProps) {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-5 py-4 backdrop-blur",
+        "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4",
         withNav && "bottom-16 sm:bottom-0 sm:left-64",
       )}
     >

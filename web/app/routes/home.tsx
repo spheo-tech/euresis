@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { Icon } from "~/components/ui/Icon";
-import { FeatureGrid } from "~/components/marketing/FeatureGrid";
-import { HeroPreview } from "~/components/marketing/HeroPreview";
+import { Icon } from "~/components/ui/icon";
+import { FeatureGrid } from "~/components/marketing/feature-grid";
+import { HeroPreview } from "~/components/marketing/hero-preview";
 import { ROUTES } from "~/data/constants";
 
 export default function Home() {

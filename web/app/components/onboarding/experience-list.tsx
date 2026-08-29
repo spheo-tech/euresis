@@ -1,4 +1,4 @@
-import { SourceBadge } from "~/components/ui/Chip";
+import { SourceBadge } from "~/components/ui/chip";
 import { formatDateRange } from "~/lib/format";
 import type { Education, Experience } from "~/types/api";
 

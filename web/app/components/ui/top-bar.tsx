@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ROUTES } from "~/data/constants";
 import { initialsFrom } from "~/lib/format";
-import { Icon } from "./Icon";
+import { Icon } from "~/components/ui/icon";
 
 interface TopBarProps {
   name?: string | null;

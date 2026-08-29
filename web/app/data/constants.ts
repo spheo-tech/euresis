@@ -33,3 +33,5 @@ export const APPLICATION_STATUS_LABELS: Record<string, string> = {
   failed: "Failed",
   skipped: "Skipped",
 };
+
+export const THEME_COLOR = "#08090a";

@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from "./applications";
+import type { ApplicationStatus } from "~/types/applications";
 
 export interface Link {
   label: string;
@@ -39,6 +39,7 @@ export interface Profile {
   preferredRoles: string[];
   preferredLocations: string[];
   minimumSalary: number | null;
+  currentSalary: number | null;
   profileStatus: ProfileStage;
   profileConfirmedAt: string | null;
   autoPrepareEnabled: boolean;
@@ -100,4 +101,4 @@ export interface JobDetailResponse {
   application: { id: string; status: ApplicationStatus; submittedAt: string | null } | null;
 }
 
-export type * from "./applications";
+export type * from "~/types/applications";

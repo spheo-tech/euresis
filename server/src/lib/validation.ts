@@ -54,6 +54,7 @@ export const profileUpdateSchema = z.object({
   preferredRoles: z.array(z.string().min(1).max(120)).max(20).optional(),
   preferredLocations: z.array(z.string().min(1).max(120)).max(20).optional(),
   minimumSalary: z.number().int().min(0).nullish(),
+  currentSalary: z.number().int().min(0).nullish(),
   experiences: z.array(experienceSchema).max(40).optional(),
   educations: z.array(educationSchema).max(20).optional(),
 });

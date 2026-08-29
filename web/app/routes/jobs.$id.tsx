@@ -1,11 +1,13 @@
 import { Link, useNavigate, useParams } from "react-router";
 import { usePrepareApplication } from "~/api/applications";
 import { useJob } from "~/api/jobs";
-import { ScoreBadge } from "~/components/jobs/ScoreBadge";
-import { Button } from "~/components/ui/Button";
-import { StickyBar } from "~/components/ui/Layout";
-import { Chip } from "~/components/ui/Chip";
-import { ErrorScreen, LoadingScreen } from "~/components/ui/Screens";
+import { ScoreBadge } from "~/components/jobs/score-badge";
+import { Button } from "~/components/ui/button";
+import { Chip } from "~/components/ui/chip";
+import { StickyBar } from "~/components/ui/layout";
+import { ErrorScreen, LoadingScreen } from "~/components/ui/screens";
+import { Section } from "~/components/ui/section";
+import { useToast } from "~/components/ui/toast";
 import { ROUTES } from "~/data/constants";
 import { formatRelativeDate, formatSalary } from "~/lib/format";
 
@@ -15,6 +17,7 @@ export default function JobDetail() {
 
   const { data, isLoading, error, refetch } = useJob({ variables: { id } });
   const prepare = usePrepareApplication();
+  const { notify } = useToast();
 
   if (isLoading || error || !data) {
     return (
@@ -40,12 +43,16 @@ export default function JobDetail() {
   const alreadySent = application?.status === "submitted";
 
   const handleApply = async () => {
-    const result = await prepare.mutateAsync({ jobId: job.id });
-    if (result.application.status === "skipped") {
-      await refetch();
-      return;
+    try {
+      const result = await prepare.mutateAsync({ jobId: job.id });
+      if (result.application.status === "skipped") {
+        await refetch();
+        return;
+      }
+      navigate(ROUTES.apply(job.id));
+    } catch {
+      notify("Could not prepare this application.", "error");
     }
-    navigate(ROUTES.apply(job.id));
   };
 
   return (
@@ -84,25 +91,21 @@ export default function JobDetail() {
       )}
 
       {job.skills.length > 0 && (
-        <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-secondary">Skills</h2>
+        <Section title="Skills" compact>
           <div className="flex flex-wrap gap-2">
             {job.skills.map((skill) => (
               <Chip key={skill} label={skill} />
             ))}
           </div>
-        </section>
+        </Section>
       )}
 
       {job.description && (
-        <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-secondary">
-            Description
-          </h2>
+        <Section title="Description" compact>
           <p className="whitespace-pre-line text-sm leading-relaxed text-secondary">
             {job.description}
           </p>
-        </section>
+        </Section>
       )}
 
       <StickyBar>
