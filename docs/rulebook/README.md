@@ -12,7 +12,7 @@ are done here.
 
 ## Rules that apply everywhere
 
-Three are non-negotiable across the whole repository, and each is stated in full
+Four are non-negotiable across the whole repository, and each is stated in full
 in the rulebook that owns it:
 
 1. **[No explanatory comments](frontend.md#no-comments-non-negotiable)** — only
@@ -22,6 +22,8 @@ in the rulebook that owns it:
    occurrence gets extracted, extensions beat clones, and an extraction deletes
    every copy it replaced.
 3. **No file exceeds 150 lines.**
+4. **[Kebab-case filenames](frontend.md#file-naming-non-negotiable)** in
+   `web/` — filenames and directories only; exports keep their usual casing.
 
 ## Relationship to the ADRs
 

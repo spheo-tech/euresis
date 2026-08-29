@@ -23,6 +23,35 @@ Knowledge that genuinely cannot live in code still gets written down, just not b
 
 ---
 
+## File naming (non-negotiable)
+
+**Every file in `web/` is named in `kebab-case`.** Components, hooks, utilities,
+types, static data, and route modules alike.
+
+| Kind | File | Exports |
+|---|---|---|
+| Component | `profile-fields.tsx` | `ProfileFields` |
+| UI primitive | `multi-select-field.tsx` | `MultiSelectField` |
+| Hook | `use-profile-draft.ts` | `useProfileDraft` |
+| Data | `profile-options.ts` | `LOCATION_OPTIONS` |
+
+Only the *filename* is kebab-case — exports keep their conventional casing, so a
+component is still `PascalCase` and a hook still starts with `use`. A file named
+`ProfileFields.tsx` or `useProfileDraft.ts` fails review.
+
+**Directories are kebab-case too**, so a feature folder is `components/job-feed/`,
+never `components/jobFeed/`.
+
+React Router route modules keep the dot segments the framework gives them, and
+stay kebab-case around them: `jobs.$id.apply.tsx`, `register.review.tsx`.
+
+The reason is that Windows and macOS treat `Button.tsx` and `button.tsx` as the
+same file while Linux and CI do not, so a casing-only rename goes unnoticed
+locally and breaks the build on CI. One casing convention removes that class of
+bug, and removes the per-file judgement call.
+
+---
+
 ## Global
 
 - **One file = one responsibility.** Don't mix UI, logic, types, and constants in one file.
